@@ -1,0 +1,59 @@
+# [SHARED] — chỉ sửa qua PR có review.
+# Mọi giá trị đọc từ biến môi trường, mặc định khớp với docker-compose.yml
+# => 3 máy chạy giống hệt nhau mà không cần file cấu hình riêng.
+# Cấu hình riêng của từng người: tạo application-local.yml (đã bị gitignore)
+# rồi chạy với SPRING_PROFILES_ACTIVE=local.
+
+spring:
+  application:
+    name: music-platform
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/${POSTGRES_DB:music_platform}
+    username: ${POSTGRES_USER:music}
+    password: ${POSTGRES_PASSWORD:music}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema do database/init.sql quản lý. Hibernate chỉ kiểm tra, KHÔNG tự tạo/sửa bảng.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  sql:
+    init:
+      mode: never
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: ${BACKEND_PORT:8080}
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  jwt:
+    # Chỉ dùng cho môi trường dev. Đổi bằng biến môi trường JWT_SECRET (>= 32 ký tự).
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32chars-min}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    access-key: ${S3_ACCESS_KEY:rustfsadmin}
+    secret-key: ${S3_SECRET_KEY:rustfsadmin}
+    bucket: ${S3_BUCKET:music}
+  chart:
+    # Rule 21: rebuild charts every day at 00:00
+    cron: ${CHART_CRON:0 0 0 * * *}
+    zone: ${APP_TIMEZONE:Asia/Ho_Chi_Minh}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "music-platform (docker)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "music_platform",
+      "Username": "music",
+      "SSLMode": "prefer"
+    }
+  }
+}
