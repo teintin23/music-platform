@@ -1,0 +1,97 @@
+# =============================================================================
+# Local dev infrastructure — [SHARED] chỉ sửa qua PR có review.
+#   docker compose up -d        # khởi động
+#   docker compose down         # dừng (giữ dữ liệu)
+#   docker compose down -v      # dừng + XOÁ dữ liệu (chạy lại init.sql + seed.sql)
+#
+# Mọi giá trị có mặc định => không cần .env vẫn chạy giống hệt nhau trên 3 máy.
+# Postgres map ra cổng host 5433 (tránh đụng PostgreSQL cài sẵn trên máy ở 5432).
+# Muốn đổi port: copy .env.example -> .env rồi sửa.
+#
+# Object storage: RustFS (S3-compatible, thay thế MinIO — MinIO đã ngừng phát hành
+# Docker image community). Backend dùng MinIO Java client / S3 API nên đổi qua lại không cần sửa code.
+# =============================================================================
+name: music-platform
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: mp-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-music_platform}
+      POSTGRES_USER: ${POSTGRES_USER:-music}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-music}
+      TZ: ${APP_TIMEZONE:-Asia/Ho_Chi_Minh}
+      PGTZ: ${APP_TIMEZONE:-Asia/Ho_Chi_Minh}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Chỉ các file *.sql ở cấp gốc của ./database được chạy (init.sql -> seed.sql).
+      # seed.sql nạp tiếp database/seed/*.sql qua \ir.
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: mp-pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@musicplatform.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+
+  storage-permissions:
+    # RustFS chạy với UID 10001: chỉnh quyền volume một lần trước khi khởi động.
+    image: alpine:3.24
+    network_mode: none
+    restart: "no"
+    volumes:
+      - storage_data:/data
+    command: ["sh", "-c", "chown -R 10001:10001 /data"]
+
+  storage:
+    image: rustfs/rustfs:1.0.7
+    container_name: mp-storage
+    restart: unless-stopped
+    depends_on:
+      storage-permissions:
+        condition: service_completed_successfully
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-rustfsadmin}
+    ports:
+      - "${S3_PORT:-9000}:9000"          # S3 API  (backend: S3_ENDPOINT=http://localhost:9000)
+      - "${S3_CONSOLE_PORT:-9001}:9001"  # Web console: http://localhost:9001/rustfs/console/
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    # Bucket "${S3_BUCKET:-music}" do backend tự tạo khi khởi động (storage module — [Linh]).
+
+volumes:
+  pg_data:
+  pgadmin_data:
+  storage_data:

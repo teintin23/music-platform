@@ -1,0 +1,88 @@
+# [SHARED] GitHub tự gán reviewer theo vùng sở hữu (xem AGENTS.md §3).
+# Hoàng Anh = @teintin23 · Linh = @manhlinh-1501 · Tuấn Anh = @TuanAnhDao
+# Bật trên GitHub:
+#   Settings → Branches → main → Require a pull request + Require review from Code Owners.
+# Dòng khớp SAU CÙNG thắng, nên quy tắc chung đặt trên, cụ thể đặt dưới.
+
+# ---- SHARED: mặc định cần 1 trong 3 người duyệt (PR `shared:` theo quy ước cần 2 người, AGENTS.md §5) ----
+*                                                    @teintin23 @manhlinh-1501 @TuanAnhDao
+
+# ---- Hoàng Anh ----
+/backend/src/main/java/com/musicplatform/security/   @teintin23
+/backend/src/main/java/com/musicplatform/auth/       @teintin23
+/backend/src/main/java/com/musicplatform/user/       @teintin23
+/backend/src/main/java/com/musicplatform/library/    @teintin23
+/backend/src/main/java/com/musicplatform/admin/      @teintin23
+/backend/src/test/java/com/musicplatform/auth/       @teintin23
+/backend/src/test/java/com/musicplatform/user/       @teintin23
+/backend/src/test/java/com/musicplatform/library/    @teintin23
+/backend/src/test/java/com/musicplatform/admin/      @teintin23
+/frontend/src/app/(auth)/                            @teintin23
+/frontend/src/app/(main)/account/                    @teintin23
+/frontend/src/app/(main)/library/                    @teintin23
+/frontend/src/app/(main)/playlists/                  @teintin23
+/frontend/src/app/admin/                             @teintin23
+/frontend/src/components/auth/                       @teintin23
+/frontend/src/components/library/                    @teintin23
+/frontend/src/components/admin/                      @teintin23
+/frontend/src/proxy.ts                               @teintin23
+/database/seed/10_users.sql                          @teintin23
+/database/seed/30_library.sql                        @teintin23
+/docs/api/auth.md                                    @teintin23
+/docs/api/user.md                                    @teintin23
+/docs/api/library.md                                 @teintin23
+/docs/api/admin.md                                   @teintin23
+
+# ---- Linh ----
+/backend/src/main/java/com/musicplatform/catalog/    @manhlinh-1501
+/backend/src/main/java/com/musicplatform/storage/    @manhlinh-1501
+/backend/src/main/java/com/musicplatform/search/     @manhlinh-1501
+/backend/src/test/java/com/musicplatform/catalog/    @manhlinh-1501
+/backend/src/test/java/com/musicplatform/storage/    @manhlinh-1501
+/backend/src/test/java/com/musicplatform/search/     @manhlinh-1501
+/frontend/src/app/(main)/page.tsx                    @manhlinh-1501
+/frontend/src/app/(main)/search/                     @manhlinh-1501
+/frontend/src/app/(main)/genres/                     @manhlinh-1501
+/frontend/src/app/(main)/artists/                    @manhlinh-1501
+/frontend/src/app/(main)/albums/                     @manhlinh-1501
+/frontend/src/app/studio/                            @manhlinh-1501
+/frontend/src/components/catalog/                    @manhlinh-1501
+/frontend/src/components/search/                     @manhlinh-1501
+/frontend/src/components/studio/                     @manhlinh-1501
+/database/seed/20_catalog.sql                        @manhlinh-1501
+/docs/api/catalog.md                                 @manhlinh-1501
+/docs/api/search.md                                  @manhlinh-1501
+/docs/api/storage.md                                 @manhlinh-1501
+
+# ---- Tuấn Anh ----
+/backend/src/main/java/com/musicplatform/playback/   @TuanAnhDao
+/backend/src/main/java/com/musicplatform/chart/      @TuanAnhDao
+/backend/src/main/java/com/musicplatform/stats/      @TuanAnhDao
+/backend/src/test/java/com/musicplatform/playback/   @TuanAnhDao
+/backend/src/test/java/com/musicplatform/chart/      @TuanAnhDao
+/backend/src/test/java/com/musicplatform/stats/      @TuanAnhDao
+/frontend/src/app/(main)/charts/                     @TuanAnhDao
+/frontend/src/app/(main)/stats/                      @TuanAnhDao
+/frontend/src/app/studio/analytics/                  @TuanAnhDao
+/frontend/src/app/admin/dashboard/                   @TuanAnhDao
+/frontend/src/components/player/                     @TuanAnhDao
+/frontend/src/components/charts/                     @TuanAnhDao
+/frontend/src/components/stats/                      @TuanAnhDao
+/database/seed/40_plays.sql                          @TuanAnhDao
+/docs/api/playback.md                                @TuanAnhDao
+/docs/api/chart.md                                   @TuanAnhDao
+/docs/api/stats.md                                   @TuanAnhDao
+
+# ---- File theo tên trong thư mục dùng chung ----
+/frontend/src/services/auth.service.ts               @teintin23
+/frontend/src/services/user.service.ts               @teintin23
+/frontend/src/services/library.service.ts            @teintin23
+/frontend/src/services/admin.service.ts              @teintin23
+/frontend/src/services/catalog.service.ts            @manhlinh-1501
+/frontend/src/services/search.service.ts             @manhlinh-1501
+/frontend/src/services/studio.service.ts             @manhlinh-1501
+/frontend/src/services/playback.service.ts           @TuanAnhDao
+/frontend/src/services/chart.service.ts              @TuanAnhDao
+/frontend/src/services/stats.service.ts              @TuanAnhDao
+/frontend/src/providers/AuthProvider.tsx             @teintin23
+/frontend/src/providers/PlayerProvider.tsx           @TuanAnhDao

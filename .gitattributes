@@ -1,0 +1,24 @@
+# [SHARED] Chuẩn hoá line ending: cả nhóm dùng Windows/macOS khác nhau,
+# nếu không chuẩn hoá thì mỗi lần lưu file sẽ đổi CRLF<->LF cả file => conflict giả.
+* text=auto eol=lf
+
+# Windows scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Unix scripts
+*.sh  text eol=lf
+mvnw  text eol=lf
+
+# Binary
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.ico    binary
+*.webp   binary
+*.pdf    binary
+*.mp3    binary
+*.jar    binary
+*.drawio text
