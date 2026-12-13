@@ -1,9 +1,13 @@
 "use client";
-// [SHARED] Góc phải header: nút đăng nhập/đăng ký, hoặc menu tài khoản.
+// [SHARED] Góc phải header: nút đăng nhập/đăng ký, hoặc avatar (chấm online) mở menu tài khoản.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { LogOut, UserRound } from "lucide-react";
+import { Avatar } from "@/components/ui/Avatar";
 import { useAuth } from "@/hooks/useAuth";
+
+const ITEM = "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-ink-soft transition-colors duration-200 hover:bg-surface-hover hover:text-ink";
 
 export function UserMenu() {
   const { user, loading, logout } = useAuth();
@@ -16,19 +20,26 @@ export function UserMenu() {
     const close = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", esc);
+    };
   }, [open]);
 
-  if (loading) return <span className="h-8 w-8 animate-pulse rounded-full bg-zinc-800" aria-label="Đang tải" />;
+  if (loading) return <span className="h-8 w-8 animate-pulse rounded-full bg-surface" aria-label="Đang tải" />;
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
-        <Link href="/register" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-300 hover:text-white">
+      <div className="flex items-center gap-1.5">
+        <Link href="/register"
+              className="hidden h-8 items-center rounded-lg px-3 text-[13px] font-medium text-ink-soft transition-colors duration-200 hover:bg-surface-hover hover:text-ink sm:inline-flex">
           Đăng ký
         </Link>
-        <Link href="/login" className="rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-black hover:bg-zinc-200">
+        <Link href="/login"
+              className="inline-flex h-8 items-center rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-accent-hover">
           Đăng nhập
         </Link>
       </div>
@@ -42,19 +53,20 @@ export function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-2 rounded-full bg-zinc-900 py-1 pl-1 pr-3 text-sm hover:bg-zinc-800"
+        aria-label={`Tài khoản ${user.username}`}
+        className="rounded-full transition-opacity duration-200 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 font-semibold uppercase">
-          {user.username.charAt(0)}
-        </span>
-        <span className="max-w-32 truncate">{user.username}</span>
+        <Avatar name={user.username} online />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-20 mt-2 w-48 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 py-1 shadow-xl">
-          <p className="truncate px-4 py-2 text-xs text-zinc-500">{user.email}</p>
-          <Link role="menuitem" href="/account" onClick={() => setOpen(false)}
-                className="block px-4 py-2 text-sm hover:bg-zinc-800">
-            Tài khoản
+        <div role="menu" className="absolute right-0 z-30 mt-2 w-56 rounded-xl border border-line bg-shell p-1.5 shadow-2xl">
+          <div className="px-3 py-2">
+            <p className="truncate text-sm font-medium text-ink">{user.username}</p>
+            <p className="truncate text-xs text-ink-muted">{user.email}</p>
+          </div>
+          <div className="my-1 h-px bg-line" />
+          <Link role="menuitem" href="/account" onClick={() => setOpen(false)} className={ITEM}>
+            <UserRound aria-hidden className="h-4 w-4" strokeWidth={1.75} /> Tài khoản
           </Link>
           <button
             role="menuitem"
@@ -64,9 +76,9 @@ export function UserMenu() {
               await logout();
               router.replace("/");
             }}
-            className="block w-full px-4 py-2 text-left text-sm hover:bg-zinc-800"
+            className={ITEM}
           >
-            Đăng xuất
+            <LogOut aria-hidden className="h-4 w-4" strokeWidth={1.75} /> Đăng xuất
           </button>
         </div>
       )}
