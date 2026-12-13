@@ -28,6 +28,7 @@
 /frontend/src/proxy.ts                               @teintin23
 /database/seed/10_users.sql                          @teintin23
 /database/seed/30_library.sql                        @teintin23
+/tools/                                              @teintin23
 /docs/api/auth.md                                    @teintin23
 /docs/api/user.md                                    @teintin23
 /docs/api/library.md                                 @teintin23
@@ -49,7 +50,7 @@
 /frontend/src/components/catalog/                    @manhlinh-1501
 /frontend/src/components/search/                     @manhlinh-1501
 /frontend/src/components/studio/                     @manhlinh-1501
-/database/seed/20_catalog.sql                        @manhlinh-1501
+/database/seed/20_catalog.sql                        @teintin23 @manhlinh-1501
 /docs/api/catalog.md                                 @manhlinh-1501
 /docs/api/search.md                                  @manhlinh-1501
 /docs/api/storage.md                                 @manhlinh-1501
@@ -64,7 +65,6 @@
 /frontend/src/app/(main)/charts/                     @TuanAnhDao
 /frontend/src/app/(main)/stats/                      @TuanAnhDao
 /frontend/src/app/studio/analytics/                  @TuanAnhDao
-/frontend/src/app/admin/dashboard/                   @TuanAnhDao
 /frontend/src/components/player/                     @TuanAnhDao
 /frontend/src/components/charts/                     @TuanAnhDao
 /frontend/src/components/stats/                      @TuanAnhDao
