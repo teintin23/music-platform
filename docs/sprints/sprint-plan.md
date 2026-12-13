@@ -95,7 +95,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Story:** US-01 (UI)
 - **Input:** `docs/api/auth.md`, `user.md`, README §4 (`useAuth`), `docs/conventions/frontend.md`, `frontend/AGENTS.md` (phần proxy)
 - **Output:** `frontend/src/app/(auth)/{layout.tsx,login/page.tsx,register/page.tsx}`; `components/auth/{LoginForm,RegisterForm}.tsx`; `services/{auth,user}.service.ts`; `providers/AuthProvider.tsx` (thay stub); `hooks/useAuth.ts`; `src/proxy.ts`
-- **AC:** đăng ký → tự đăng nhập → về `/`; lỗi 409/401 hiện dưới form; token lưu localStorage **và** cookie `mp_token` (SameSite=Lax) để `proxy.ts` chặn `/library/*`, `/playlists/*`, `/account`, `/studio/*`, `/admin/*` khi chưa đăng nhập (redirect `/login?next=...`); `useAuth().user` có `role`, `artistId`; logout xoá cả hai
+- **AC:** đăng ký → tự đăng nhập → về `/`; lỗi 409/401 hiện dưới form; token lưu localStorage **và** cookie `mp_token` (SameSite=Lax) để `proxy.ts` chặn `/library/*`, `/account`, `/studio/*`, `/admin/*` khi chưa đăng nhập (`/playlists/*` để mở vì playlist public xem được khi chưa đăng nhập — Rule 15) (redirect `/login?next=...`); `useAuth().user` có `role`, `artistId`; logout xoá cả hai
 - **Branch:** `hoanganh/feat/auth-ui` · **Commit:** `feat(auth-ui): login, register pages and route guard`
 - **Phụ thuộc:** S1-HA-03 (có thể làm song song, gọi API thật khi merge)
 
@@ -295,7 +295,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 
 | ID | Owner | Sprint | Trạng thái |
 |---|---|---|---|
-| S1-HA-01 · S1-HA-02 · S1-HA-03 · S1-HA-04 · S1-HA-05 | Hoàng Anh | S1 | [ ] [ ] [ ] [ ] [ ] |
+| S1-HA-01 · S1-HA-02 · S1-HA-03 · S1-HA-04 · S1-HA-05 | Hoàng Anh | S1 | [x] [x] [x] [x] [x] |
 | S1-L-01 · S1-L-02 · S1-L-03 · S1-L-04 · S1-L-05 | Linh | S1 | [ ] [ ] [ ] [ ] [ ] |
 | S1-TA-01 · S1-TA-02 · S1-TA-03 | Tuấn Anh | S1 | [ ] [ ] [ ] |
 | S2-HA-01 · S2-HA-02 · S2-HA-03 · S2-HA-04 | Hoàng Anh | S2 | [ ] [ ] [ ] [ ] |
