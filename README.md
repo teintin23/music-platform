@@ -1,6 +1,6 @@
-# Music Streaming Platform — Group 5
+# Muzique — Music Streaming Platform (Group 5)
 
-Web nghe nhạc: Listener · Artist · Admin. Đặc tả: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf).
+Web nghe nhạc: Listener · Artist · Admin. Giao diện: [`docs/conventions/design-system.md`](docs/conventions/design-system.md). Đặc tả: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf).
 
 **Trước khi code (người hoặc AI agent): đọc [`AGENTS.md`](AGENTS.md)** — bản đồ sở hữu thư mục, ranh giới module, quy trình PR.
 

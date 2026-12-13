@@ -1,6 +1,7 @@
 "use client";
-// [SHARED] UI kit.
+// [SHARED] UI kit — nhóm filter pill chọn một (vd search: Tất cả / Bài hát / Nghệ sĩ; charts: 7 ngày / Tháng).
 import { cn } from "@/lib/cn";
+import { pillClass } from "@/components/ui/Pill";
 
 export interface TabItem<T extends string> {
   id: T;
@@ -16,7 +17,7 @@ export interface TabsProps<T extends string> {
 
 export function Tabs<T extends string>({ tabs, value, onChange, className }: TabsProps<T>) {
   return (
-    <div role="tablist" className={cn("flex gap-2 overflow-x-auto", className)}>
+    <div role="tablist" className={cn("flex gap-2 overflow-x-auto [scrollbar-width:none]", className)}>
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -24,10 +25,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: Tab
           type="button"
           aria-selected={t.id === value}
           onClick={() => onChange(t.id)}
-          className={cn(
-            "whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
-            t.id === value ? "bg-zinc-100 text-black" : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700",
-          )}
+          className={pillClass(t.id === value)}
         >
           {t.label}
         </button>

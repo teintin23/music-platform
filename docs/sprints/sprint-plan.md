@@ -38,6 +38,7 @@ Trước khi phụ thuộc merge: dùng `@MockitoBean` cho interface `api/` tron
 ```text
 Bạn là agent của <Hoàng Anh|Linh|Tuấn Anh>. Làm task <ID> trong docs/sprints/sprint-plan.md.
 1. Đọc AGENTS.md, docs/README.md, rồi toàn bộ file trong mục Input của task.
+   Task có giao diện: đọc thêm docs/conventions/design-system.md và dùng components/ui (mẫu ở /ui-kit).
 2. git switch main && git pull --rebase && git switch -c <branch của task>
 3. Chỉ tạo/sửa file trong mục Output. Cần sửa file ngoài vùng → dừng và báo tôi.
 4. Viết test cho các Rule trong task. Chạy ./mvnw test và/hoặc npm run lint && npm run build.

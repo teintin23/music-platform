@@ -40,7 +40,10 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Tạo tài khoản</h1>
+      <div>
+        <h1 className="text-xl font-semibold tracking-[-0.01em]">Tạo tài khoản</h1>
+        <p className="mt-1 text-[13px] text-ink-soft">Miễn phí, chỉ mất một phút.</p>
+      </div>
       <Input label="Username" value={username} onChange={(e) => setUsername(e.target.value)}
              pattern="[a-zA-Z0-9_.]{3,50}" hint="3-50 ký tự: chữ, số, dấu _ hoặc ."
              autoComplete="username" required />
@@ -51,11 +54,11 @@ export function RegisterForm() {
              autoComplete="new-password" required />
       <Input label="Nhập lại mật khẩu" type="password" value={confirm}
              onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" required />
-      {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <Button type="submit" loading={submitting}>Đăng ký</Button>
-      <p className="text-center text-sm text-zinc-400">
+      {error && <p role="alert" className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-[13px] text-danger">{error}</p>}
+      <Button type="submit" size="lg" loading={submitting}>Đăng ký</Button>
+      <p className="text-center text-[13px] text-ink-soft">
         Đã có tài khoản?{" "}
-        <Link href="/login" className="text-emerald-400 hover:underline">Đăng nhập</Link>
+        <Link href="/login" className="font-medium text-indigo-300 transition-colors duration-200 hover:text-indigo-200">Đăng nhập</Link>
       </p>
     </form>
   );

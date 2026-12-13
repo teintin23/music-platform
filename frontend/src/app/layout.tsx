@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Music Platform",
-  description: "Music Streaming Platform — Group 5",
+  title: { default: "Muzique", template: "%s · Muzique" },
+  description: "Muzique — nghe nhạc, tạo playlist, theo dõi nghệ sĩ.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
