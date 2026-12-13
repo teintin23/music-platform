@@ -6,10 +6,10 @@
 
 ## 1. Dự án
 
-Web nghe nhạc 3 vai trò: **Listener** (tìm, nghe, playlist, follow), **Artist** (đăng bài 15–30s, xem analytics), **Admin** (kiểm duyệt catalogue, dashboard).
+Tên sản phẩm: **Muzique**. Web nghe nhạc 3 vai trò: **Listener** (tìm, nghe, playlist, follow), **Artist** (đăng bài 15–30s, xem analytics), **Admin** (kiểm duyệt catalogue, dashboard).
 Đặc tả nghiệp vụ, 28 business rules, EERD và schema: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf). Khi code một tính năng, **trích Rule số mấy** trong comment/PR.
 
-**Tài liệu cho agent:** [`docs/README.md`](docs/README.md) (thứ tự đọc) · [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) (task theo ID) · [`docs/api/`](docs/api/README.md) (contract) · [`docs/spec/business-rules.md`](docs/spec/business-rules.md) · [`docs/conventions/`](docs/conventions/backend.md).
+**Tài liệu cho agent:** [`docs/README.md`](docs/README.md) (thứ tự đọc) · [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) (task theo ID) · [`docs/api/`](docs/api/README.md) (contract) · [`docs/spec/business-rules.md`](docs/spec/business-rules.md) · [`docs/conventions/`](docs/conventions/backend.md) · **giao diện: [`docs/conventions/design-system.md`](docs/conventions/design-system.md)**.
 
 | Phần | Công nghệ | Thư mục |
 |---|---|---|
@@ -42,6 +42,7 @@ Tài khoản seed (mật khẩu `password123`): `admin` (admin), `mai`, `tung` (
 5. **Không đổi line ending / format file không liên quan.** `.editorconfig` + `.gitattributes` đã chuẩn hoá LF, 4 space cho Java/SQL, 2 space cho TS.
 6. **Trước khi báo xong**: backend `./mvnw test` pass; frontend `npm run lint && npm run build` pass; không còn file tạm, log, `.env`.
 7. Không commit secret, file `.mp3`, `uploads/`, `deezer_data/`.
+8. **Mọi giao diện theo [`docs/conventions/design-system.md`](docs/conventions/design-system.md)**: đọc trước khi viết UI; dùng token màu (`bg-surface`, `text-ink-soft`…) và component trong `components/ui` (xem mẫu ở `/ui-kit`); không tự chế màu, font, icon, nền sáng.
 
 ## 3. Bản đồ sở hữu (Ownership map)
 
@@ -74,6 +75,8 @@ music-platform/
 │   ├── Project Proposal - Group 5.pdf, ERD.drawio, ERD.png   [SHARED]
 │   ├── spec/business-rules.md        [SHARED]  28 rule dạng text
 │   ├── conventions/backend.md, frontend.md   [SHARED]  code mẫu
+│   ├── conventions/design-system.md  [SHARED]  design system Muzique — bắt buộc cho mọi UI
+│   ├── design/muzique-reference.png  [SHARED]  ảnh giao diện tham chiếu
 │   ├── adr/                          [SHARED]  quyết định kiến trúc (NNNN-tieu-de.md)
 │   ├── sprints/sprint-plan.md        [SHARED]  task S1–S3 · demo-script.md [Hoàng Anh]
 │   └── api/                          contract API — README.md [SHARED] (kiểu dùng chung, interface gọi chéo)
@@ -129,7 +132,7 @@ music-platform/
         │   ├── studio/analytics                        [Tuấn Anh]
         │   └── admin/layout.tsx, catalog, genres, dashboard   [Hoàng Anh]  (dashboard gọi API stats của Tuấn Anh)
         ├── components/
-        │   ├── ui/  layout/                            [SHARED]  Button, Input, Modal… · Sidebar, Header (bản đầu: Hoàng Anh)
+        │   ├── ui/  layout/                            [SHARED]  Button, Card, MediaCard, Pill… · AppShell, Sidebar, Header (bản đầu: Hoàng Anh)
         │   ├── auth/  library/  admin/                 [Hoàng Anh]
         │   ├── catalog/  search/  studio/              [Linh]     SongRow, AlbumCard, ArtistCard…
         │   └── player/  charts/  stats/                [Tuấn Anh] PlayerBar, ChartTable, StatCard…
@@ -183,6 +186,7 @@ JSON camelCase; ngày giờ ISO-8601; phân trang `?page=0&size=20` → `PageRes
 - Gọi API **chỉ qua** `services/<domain>.service.ts` dùng `http()` trong `services/http.ts`; không `fetch` trực tiếp trong component.
 - Được import component của người khác (vd `components/catalog/SongRow`, `hooks/usePlayer`) nhưng **không sửa**; cần prop mới → nhờ owner.
 - Phát nhạc ở bất kỳ trang nào: `usePlayer().play(song, queue)` từ `PlayerProvider` [Tuấn Anh].
+- Giao diện: theo `docs/conventions/design-system.md` — token màu trong `globals.css`, component `components/ui` (mẫu: `/ui-kit`), icon `lucide-react` (stroke 1.75).
 - Tailwind utility class; không thêm thư viện UI/CSS khác khi chưa có PR `shared:`.
 - Next.js 16 khác dữ liệu huấn luyện của AI: đọc `frontend/AGENTS.md` và `frontend/node_modules/next/dist/docs/` trước khi dùng API Next.
 

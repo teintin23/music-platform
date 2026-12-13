@@ -12,6 +12,7 @@
 ## Checklist (AGENTS.md §7)
 - [ ] Chỉ sửa file trong vùng của mình (hoặc đây là PR `shared:` riêng)
 - [ ] `docs/api/<domain>.md` khớp với code
+- [ ] UI theo `docs/conventions/design-system.md` (token màu, `components/ui`, lucide icon, không nền sáng)
 - [ ] `./mvnw test` pass / `npm run lint && npm run build` pass
 - [ ] Đổi schema? Đã ghi lệnh reset: `docker compose down -v && docker compose up -d`
 - [ ] Không có secret, file tạm, log debug
