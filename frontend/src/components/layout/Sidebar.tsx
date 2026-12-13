@@ -54,7 +54,7 @@ export function MobileNav() {
   const { user } = useAuth();
   const items = [...MAIN_NAV, ...LIBRARY_NAV, ...WORKSPACE_NAV].filter((i) => !i.visible || i.visible(user));
   return (
-    <nav aria-label="Điều hướng" className="flex gap-1 overflow-x-auto border-b border-zinc-900 px-3 py-2 md:hidden">
+    <nav aria-label="Điều hướng" className="flex gap-1 overflow-x-auto border-b border-zinc-900 px-3 py-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden">
       {items.map((i) => (
         <Link
           key={i.href}

@@ -14,14 +14,18 @@
   --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
+/* Trong @layer base để class tiện ích (vd [scrollbar-width:none]) ghi đè được:
+   CSS ngoài layer luôn thắng mọi layer của Tailwind. */
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  }
 
-/* Thanh cuộn mảnh cho vùng nội dung */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #3f3f46 transparent;
+  /* Thanh cuộn mảnh cho vùng nội dung */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #3f3f46 transparent;
+  }
 }
