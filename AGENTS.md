@@ -9,6 +9,8 @@
 Web nghe nhạc 3 vai trò: **Listener** (tìm, nghe, playlist, follow), **Artist** (đăng bài 15–30s, xem analytics), **Admin** (kiểm duyệt catalogue, dashboard).
 Đặc tả nghiệp vụ, 28 business rules, EERD và schema: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf). Khi code một tính năng, **trích Rule số mấy** trong comment/PR.
 
+**Tài liệu cho agent:** [`docs/README.md`](docs/README.md) (thứ tự đọc) · [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) (task theo ID) · [`docs/api/`](docs/api/README.md) (contract) · [`docs/spec/business-rules.md`](docs/spec/business-rules.md) · [`docs/conventions/`](docs/conventions/backend.md).
+
 | Phần | Công nghệ | Thư mục |
 |---|---|---|
 | Backend | Java 21, Spring Boot 4.2, Spring Data JPA, Spring Security (JWT), Maven wrapper | `backend/` |
@@ -47,9 +49,9 @@ Tài khoản seed (mật khẩu `password123`): `admin` (admin), `mai`, `tung` (
 
 | Owner | Phạm vi (mục trong đặc tả) | Backend packages | Frontend |
 |---|---|---|---|
-| **Hoàng Anh** | Tài khoản & phân quyền (4.1), Kiểm duyệt catalogue (4.2), Thư viện cá nhân: playlist, liked songs, follow (4.5) | `security`, `auth`, `user`, `library`, `admin` | `(auth)/*`, `(main)/account`, `(main)/library/*`, `(main)/playlists/*`, `admin/catalog`, `admin/genres` |
+| **Hoàng Anh** | Tài khoản & phân quyền (4.1), Kiểm duyệt catalogue (4.2), Thư viện cá nhân: playlist, liked songs, follow (4.5), UI admin dashboard (4.9), UI kit + app shell, dữ liệu demo | `security`, `auth`, `user`, `library`, `admin` · `tools/seed` | `(auth)/*`, `(main)/account`, `(main)/library/*`, `(main)/playlists/*`, `admin/*` (cả `admin/dashboard`), `components/ui`, `components/layout` (bản đầu) |
 | **Linh** | Artist workspace: upload, album, sửa bài (4.3), Khám phá: search, browse, trang artist/album (4.4), lưu file nhạc | `catalog`, `storage`, `search` | `(main)/page.tsx` (home), `(main)/search`, `(main)/genres/*`, `(main)/artists/*`, `(main)/albums/*`, `studio/*` (trừ `studio/analytics`) |
-| **Tuấn Anh** | Phát nhạc & ghi lượt nghe (4.4, Rule 12–14), Charts (4.6, Rule 21–24), Thống kê listener (4.7), Artist analytics (4.8), Admin dashboard (4.9) | `playback`, `chart`, `stats` | `(main)/charts`, `(main)/stats`, `studio/analytics`, `admin/dashboard`, player bar |
+| **Tuấn Anh** | Phát nhạc & ghi lượt nghe (4.4, Rule 12–14), Charts (4.6, Rule 21–24), Thống kê listener (4.7), Artist analytics (4.8), API admin stats (4.9) | `playback`, `chart`, `stats` | `(main)/charts`, `(main)/stats`, `studio/analytics`, player bar, `components/{charts,stats}` (Hoàng Anh dùng lại cho admin dashboard) |
 
 ### Cây thư mục với nhãn sở hữu
 
@@ -68,10 +70,13 @@ music-platform/
 ├── docker/pgadmin/servers.json       [SHARED]
 │
 ├── docs/
+│   ├── README.md                     [SHARED]  chỉ mục + thứ tự đọc cho agent
 │   ├── Project Proposal - Group 5.pdf, ERD.drawio, ERD.png   [SHARED]
+│   ├── spec/business-rules.md        [SHARED]  28 rule dạng text
+│   ├── conventions/backend.md, frontend.md   [SHARED]  code mẫu
 │   ├── adr/                          [SHARED]  quyết định kiến trúc (NNNN-tieu-de.md)
-│   ├── sprints/                      [SHARED]  kế hoạch / review sprint
-│   └── api/                          contract API, viết TRƯỚC khi code
+│   ├── sprints/sprint-plan.md        [SHARED]  task S1–S3 · demo-script.md [Hoàng Anh]
+│   └── api/                          contract API — README.md [SHARED] (kiểu dùng chung, interface gọi chéo)
 │       ├── auth.md  user.md  library.md  admin.md        [Hoàng Anh]
 │       ├── catalog.md  search.md  storage.md             [Linh]
 │       └── playback.md  chart.md  stats.md               [Tuấn Anh]
@@ -81,9 +86,10 @@ music-platform/
 │   ├── seed.sql                      [SHARED]  chỉ chứa các dòng \ir, không INSERT
 │   └── seed/
 │       ├── 10_users.sql              [Hoàng Anh]
-│       ├── 20_catalog.sql            [Linh]
+│       ├── 20_catalog.sql            [Hoàng Anh]  sinh bởi tools/seed (Linh review)
 │       ├── 30_library.sql            [Hoàng Anh]
 │       └── 40_plays.sql              [Tuấn Anh]
+├── tools/seed/                       [Hoàng Anh]  SeedGenerator: deezer_data → seed SQL
 │
 ├── backend/                          Spring Boot — package gốc com.musicplatform
 │   ├── pom.xml  mvnw  mvnw.cmd  .mvn/   [SHARED]
@@ -95,7 +101,7 @@ music-platform/
 │       │   │                                   dto/ (PageResponse, ErrorResponse) · util/
 │       │   ├── security/             [Hoàng Anh]  SecurityConfig, JWT filter, CurrentUser
 │       │   ├── auth/                 [Hoàng Anh]  register / login / logout
-│       │   ├── user/                 [Hoàng Anh]  app_user, đổi username/email/password, tạo artist profile
+│       │   ├── user/                 [Hoàng Anh]  app_user, đổi username/email/password (tạo artist profile: catalog `/api/studio/profile`)
 │       │   ├── library/              [Hoàng Anh]  playlist, playlist_song, liked_song, follow
 │       │   ├── admin/                [Hoàng Anh]  gỡ/sửa song-album-artist (gọi catalog.api), quản lý genre
 │       │   ├── catalog/              [Linh]       artist, album, song, genre, song_artist, song_genre + studio API
@@ -121,10 +127,9 @@ music-platform/
         │   ├── (main)/charts, stats                    [Tuấn Anh]
         │   ├── studio/layout.tsx, songs, albums        [Linh]
         │   ├── studio/analytics                        [Tuấn Anh]
-        │   ├── admin/layout.tsx, catalog, genres       [Hoàng Anh]
-        │   └── admin/dashboard                         [Tuấn Anh]
+        │   └── admin/layout.tsx, catalog, genres, dashboard   [Hoàng Anh]  (dashboard gọi API stats của Tuấn Anh)
         ├── components/
-        │   ├── ui/  layout/                            [SHARED]  Button, Input, Modal… · Sidebar, Header
+        │   ├── ui/  layout/                            [SHARED]  Button, Input, Modal… · Sidebar, Header (bản đầu: Hoàng Anh)
         │   ├── auth/  library/  admin/                 [Hoàng Anh]
         │   ├── catalog/  search/  studio/              [Linh]     SongRow, AlbumCard, ArtistCard…
         │   └── player/  charts/  stats/                [Tuấn Anh] PlayerBar, ChartTable, StatCard…
@@ -147,11 +152,13 @@ Thư mục `services/`, `types/`, `hooks/`, `providers/` dùng chung nhưng **ow
 - Mỗi module có cấu trúc: `controller/ service/ repository/ entity/ dto/` (+ `api/` nếu module khác cần gọi).
 - **Gọi chéo module chỉ qua package `api/`** của module đó: interface + DTO bất biến (Java `record`). Không import `entity/`, `repository/`, `service/` của module khác.
   - `catalog.api` [Linh]: `CatalogQueryApi` (song/album/artist summary, duration, kiểm tra tồn tại), `CatalogModerationApi` (admin gỡ/sửa — Linh implement, Hoàng Anh gọi).
-  - `user.api` [Hoàng Anh]: `UserQueryApi` (username, role, có phải artist).
+  - `user.api` [Hoàng Anh]: `UserQueryApi` (username theo id).
+  - `library.api` [Hoàng Anh]: `FollowQueryApi` (số follower, đang follow?) cho trang artist của Linh.
   - `playback.api` [Tuấn Anh]: số stream của song (cho trang studio của Linh).
+  - Chữ ký đầy đủ: [`docs/api/README.md` §3](docs/api/README.md).
 - **Entity tham chiếu entity của module khác bằng ID** (`Integer songId`), không dùng `@ManyToOne` xuyên module.
 - Ngoại lệ đã thống nhất: `chart` và `stats` [Tuấn Anh] được **đọc** mọi bảng bằng native SQL (thống kê), tuyệt đối không ghi vào bảng của module khác.
-- Người dùng hiện tại: dùng `CurrentUser` từ `security` [Hoàng Anh], không tự parse JWT.
+- Người dùng hiện tại: inject `CurrentUserProvider` từ `security` [Hoàng Anh], không tự parse JWT.
 - Lỗi: ném `ApiException(ErrorCode.X)` từ `common.exception`; không tự viết `@ControllerAdvice` riêng.
 - Soft delete: “gỡ” = set `removed_by` + `removed_time` (Rule 28). Query cho listener luôn lọc `removed_time IS NULL`.
 
@@ -183,9 +190,10 @@ JSON camelCase; ngày giờ ISO-8601; phân trang `?page=0&size=20` → `PageRes
 
 | File/thư mục | Người soạn bản đầu (Sprint 0) |
 |---|---|
-| `backend/.../common/**`, `security` contract `CurrentUser` | Hoàng Anh |
-| `components/ui/**`, `catalog.api` interfaces | Linh |
-| `components/layout/**`, `(main)/layout.tsx`, `PlayerProvider` API | Tuấn Anh |
+| `backend/.../common/**`, `CurrentUserProvider`, `components/ui/**`, `components/layout/**`, `(main)/layout.tsx` | Hoàng Anh (S1-HA-02, S1-HA-05) |
+| `catalog.api` interfaces + DTO, `components/catalog/SongRow` | Linh (S1-L-01) |
+| `PlayerProvider`/`usePlayer` API, `providers/index.tsx`, bọc provider trong `app/layout.tsx` | Tuấn Anh (S1-TA-01) |
+| `docs/api/README.md`, `docs/spec`, `docs/conventions`, `docs/sprints/sprint-plan.md` | cả nhóm |
 | `init.sql`, `pom.xml`, `package.json`, `application.yml`, `docker-compose.yml` | cả nhóm, qua PR `shared:` |
 
 Quy trình: PR riêng tiêu đề `shared: …` → mô tả lý do + ảnh hưởng → 2 approve → merge sớm → mọi người `git pull --rebase` ngay.

@@ -37,6 +37,9 @@ DIRS=(
   docs/api
   docs/adr
   docs/sprints
+  docs/spec
+  docs/conventions
+  tools/seed
 
   # --- database ---
   database/seed
@@ -92,7 +95,7 @@ DIRS=(
   "$FE/app/(main)/charts"                     # Tuấn Anh
   "$FE/app/(main)/stats"                      # Tuấn Anh
   "$FE/app/studio/analytics"                  # Tuấn Anh
-  "$FE/app/admin/dashboard"                   # Tuấn Anh
+  "$FE/app/admin/dashboard"                   # Hoàng Anh (UI) — API stats: Tuấn Anh
 
   # --- frontend: components ---
   "$FE/components/ui"  "$FE/components/layout"                                  # SHARED
@@ -155,7 +158,7 @@ fi
 SCAFFOLD_PATHS=(
   AGENTS.md CLAUDE.md README.md setup.sh
   .gitignore .gitattributes .editorconfig .env.example
-  docker-compose.yml docker database docs .github backend frontend
+  docker-compose.yml docker database docs .github backend frontend tools
 )
 
 git add --all -- "${SCAFFOLD_PATHS[@]}"
