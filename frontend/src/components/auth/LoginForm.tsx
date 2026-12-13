@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/hooks/useAuth";
 import { safeNext } from "@/components/auth/safeNext";
 
@@ -33,38 +35,16 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Đăng nhập</h1>
-      <label className="flex flex-col gap-1 text-sm">
-        Username hoặc email
-        <input
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-emerald-500"
-          value={usernameOrEmail}
-          onChange={(e) => setUsernameOrEmail(e.target.value)}
-          autoComplete="username"
-          required
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm">
-        Mật khẩu
-        <input
-          type="password"
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 outline-none focus:border-emerald-500"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
+      <Input label="Username hoặc email" value={usernameOrEmail}
+             onChange={(e) => setUsernameOrEmail(e.target.value)} autoComplete="username" required />
+      <Input label="Mật khẩu" type="password" value={password}
+             onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="rounded-full bg-emerald-500 py-2 font-semibold text-black hover:bg-emerald-400 disabled:opacity-60"
-      >
-        {submitting ? "Đang đăng nhập…" : "Đăng nhập"}
-      </button>
+      <Button type="submit" loading={submitting}>Đăng nhập</Button>
       <p className="text-center text-sm text-zinc-400">
         Chưa có tài khoản?{" "}
-        <Link href={`/register${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="text-emerald-400 hover:underline">
+        <Link href={`/register${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`}
+              className="text-emerald-400 hover:underline">
           Đăng ký
         </Link>
       </p>
