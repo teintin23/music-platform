@@ -102,7 +102,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 ### S1-HA-05 · UI kit + app shell `[SHARED]`
 - **Input:** `docs/conventions/frontend.md`, `docs/api/README.md` §4, AGENTS.md §3 (route của từng người)
 - **Output:** `components/ui/{Button,Input,Card,Modal,Spinner,EmptyState,Tabs}.tsx`; `components/layout/{Sidebar,Header,UserMenu}.tsx`; `app/(main)/layout.tsx`; `app/globals.css` (theme tối)
-- **AC:** Sidebar có link: Home, Search, Charts, Library, Liked, Following, Stats; mục Studio chỉ hiện khi `artistId != null`, Admin khi `role = admin`; Header có ô tìm kiếm submit sang `/search?q=`; slot `PlayerBar` (import `components/player/PlayerBar` — nếu chưa có thì placeholder); responsive ≥ 375px; build pass
+- **AC:** Sidebar có link: Home, Search, Charts, Library, Liked, Following, Stats; mục Studio hiện khi đã đăng nhập và không phải admin (listener chưa là artist vào `/studio` để "Trở thành artist" — S1-L-05), Admin khi `role = admin`; Header có ô tìm kiếm submit sang `/search?q=`; slot `PlayerBar` (import `components/player/PlayerBar` — nếu chưa có thì placeholder); responsive ≥ 375px; build pass
 - **Branch:** `hoanganh/feat/app-shell` · **PR title:** `shared: ui kit and app shell` · **Commit:** `feat(ui): add ui kit, sidebar, header and main layout`
 
 ### S1-L-02 · Catalog entities + public read API
