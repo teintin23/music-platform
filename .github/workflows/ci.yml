@@ -26,25 +26,37 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Start PostgreSQL and S3 storage (docker-compose.yml)
         working-directory: .
         # --wait: chờ healthcheck. Postgres chạy init.sql rồi seed.sql; lỗi schema/seed làm bước này fail.
         run: docker compose up -d --wait postgres storage
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
 
       - name: ./mvnw test
-        run: ./mvnw -B -ntp test
+        run: |
+          set -o pipefail
+          ./mvnw -B -ntp test 2>&1 | tee mvn.log
+
+      # Log Actions chỉ xem được khi đăng nhập; annotation hiện ngay trên PR cho mọi người.
+      - name: Show Maven errors on the PR
+        if: failure()
+        run: |
+          if [ ! -s mvn.log ]; then echo "::error title=./mvnw test::mvnw không in ra gì (xem log bước ./mvnw test)"; exit 0; fi
+          msg=$(grep -E '^\[ERROR\]' mvn.log | grep -vE 'Help 1|^\[ERROR\] *$|-e switch|-X switch|possible solutions' | head -n 25 || true)
+          [ -n "$msg" ] || msg=$(tail -n 25 mvn.log)
+          msg=${msg//'%'/'%25'}; msg=${msg//$'\r'/'%0D'}; msg=${msg//$'\n'/'%0A'}
+          echo "::error title=./mvnw test::$msg"
 
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: surefire-reports
           path: backend/target/surefire-reports/
@@ -63,9 +75,9 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
