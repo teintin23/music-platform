@@ -1,6 +1,8 @@
 # Frontend conventions (Next.js 16 · React 19 · TypeScript · Tailwind 4)
 
-> **[SHARED]** Agent: Next.js 16 khác dữ liệu huấn luyện. Trước khi dùng API của Next (routing, params, cache, proxy…) đọc `frontend/AGENTS.md` và `frontend/node_modules/next/dist/docs/`.
+> **[SHARED]** Giao diện (màu, chữ, bố cục, component): **[`design-system.md`](design-system.md)** — đọc trước khi viết UI, xem mẫu ở `/ui-kit`.
+>
+> Agent: Next.js 16 khác dữ liệu huấn luyện. Trước khi dùng API của Next (routing, params, cache, proxy…) đọc `frontend/AGENTS.md` và `frontend/node_modules/next/dist/docs/`.
 
 ## 1. Chia lớp
 
