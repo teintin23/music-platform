@@ -17,4 +17,9 @@ public class ApiException extends RuntimeException {
     public ErrorCode code() {
         return code;
     }
+
+    /** Tên kiểu getter, giữ cho code đã viết theo bản tạm của S1-TA-01 (PlaybackServiceTest). */
+    public ErrorCode getCode() {
+        return code;
+    }
 }

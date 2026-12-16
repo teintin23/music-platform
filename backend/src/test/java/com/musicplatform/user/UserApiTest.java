@@ -1,11 +1,13 @@
 package com.musicplatform.user;
 
 import com.jayway.jsonpath.JsonPath;
+import com.musicplatform.catalog.api.CatalogQueryApi;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserApiTest {
 
     @Autowired MockMvc mvc;
+    // Tạm: catalog chưa có bean CatalogQueryApi (S1-L-01) mà PlaybackService cần để dựng context.
+    // Gỡ dòng này khi catalog của Linh vào main.
+    @MockitoBean CatalogQueryApi catalogQueryApi;
 
     @Test
     void me_withoutToken_returns401Json() throws Exception {
