@@ -7,9 +7,9 @@
 ## 1. Dự án
 
 Tên sản phẩm: **Muzique**. Web nghe nhạc 3 vai trò: **Listener** (tìm, nghe, playlist, follow), **Artist** (đăng bài 15–30s, xem analytics), **Admin** (kiểm duyệt catalogue, dashboard).
-Đặc tả nghiệp vụ, 28 business rules, EERD và schema: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf). Khi code một tính năng, **trích Rule số mấy** trong comment/PR.
+Đặc tả nghiệp vụ, 28 business rules, EERD và schema: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf). Yêu cầu có mã (FR-xxx-nn, NFR) ở [`docs/spec/srs.md`](docs/spec/srs.md); tiêu chí chấp nhận (US-xx-ACn) ở [`docs/spec/user-stories.md`](docs/spec/user-stories.md). Khi code một tính năng, **trích Rule số mấy và ID tiêu chí** trong test/PR.
 
-**Tài liệu cho agent:** [`docs/README.md`](docs/README.md) (thứ tự đọc) · [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) (task theo ID) · [`docs/api/`](docs/api/README.md) (contract) · [`docs/spec/business-rules.md`](docs/spec/business-rules.md) · [`docs/conventions/`](docs/conventions/backend.md) · **giao diện: [`docs/conventions/design-system.md`](docs/conventions/design-system.md)**.
+**Tài liệu cho agent:** [`docs/README.md`](docs/README.md) (thứ tự đọc) · [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) (task theo ID) · [`docs/process/sdd-protocol.md`](docs/process/sdd-protocol.md) (các bước làm một task) · [`docs/api/`](docs/api/README.md) (contract) · [`docs/spec/`](docs/spec/srs.md) (SRS, rule, user story) · [`docs/conventions/`](docs/conventions/backend.md) · **giao diện: [`docs/conventions/design-system.md`](docs/conventions/design-system.md)** · quy trình nhóm: [`docs/process/quy-trinh-du-an.md`](docs/process/quy-trinh-du-an.md).
 
 | Phần | Công nghệ | Thư mục |
 |---|---|---|
@@ -43,6 +43,7 @@ Tài khoản seed (mật khẩu `password123`): `admin` (admin), `mai`, `tung` (
 6. **Trước khi báo xong**: backend `./mvnw test` pass; frontend `npm run lint && npm run build` pass; không còn file tạm, log, `.env`.
 7. Không commit secret, file `.mp3`, `uploads/`, `deezer_data/`.
 8. **Mọi giao diện theo [`docs/conventions/design-system.md`](docs/conventions/design-system.md)**: đọc trước khi viết UI; dùng token màu (`bg-surface`, `text-ink-soft`…) và component trong `components/ui` (xem mẫu ở `/ui-kit`); không tự chế màu, font, icon, nền sáng.
+9. **Làm theo đặc tả ([`docs/process/sdd-protocol.md`](docs/process/sdd-protocol.md))** cho mọi thay đổi hành vi, sửa lỗi, refactor: trước khi code, xác định tiêu chí chấp nhận (dùng ID `US-xx-ACn` có sẵn, thiếu thì đề xuất thêm); rule thiếu hoặc mâu thuẫn → hỏi, không tự đoán; khi báo xong, ghi mỗi tiêu chí PASS / FAIL / UNVERIFIED kèm bằng chứng.
 
 ## 3. Bản đồ sở hữu (Ownership map)
 
@@ -67,17 +68,21 @@ music-platform/
 ├── .gitignore  .gitattributes  .editorconfig   [SHARED]
 ├── .github/
 │   ├── CODEOWNERS                    [SHARED]  ép review đúng owner
+│   ├── ISSUE_TEMPLATE/bug.md         [SHARED]  issue chỉ dùng cho lỗi
 │   └── pull_request_template.md      [SHARED]
 ├── docker/pgadmin/servers.json       [SHARED]
 │
 ├── docs/
 │   ├── README.md                     [SHARED]  chỉ mục + thứ tự đọc cho agent
 │   ├── Project Proposal - Group 5.pdf, ERD.drawio, ERD.png   [SHARED]
+│   ├── spec/srs.md                   [SHARED]  SRS: FR/NFR có mã, use case, ma trận phân quyền
 │   ├── spec/business-rules.md        [SHARED]  28 rule dạng text
+│   ├── spec/user-stories.md          [SHARED]  user story + tiêu chí chấp nhận US-xx-ACn
+│   ├── process/                      [SHARED]  quy-trinh-du-an.md (quy trình nhóm), sdd-protocol.md (bước làm task cho agent)
 │   ├── conventions/backend.md, frontend.md   [SHARED]  code mẫu
 │   ├── conventions/design-system.md  [SHARED]  design system Muzique — bắt buộc cho mọi UI
 │   ├── design/muzique-reference.png  [SHARED]  ảnh giao diện tham chiếu
-│   ├── adr/                          [SHARED]  quyết định kiến trúc (NNNN-tieu-de.md)
+│   ├── adr/                          [SHARED]  quyết định kiến trúc (NNNN-tieu-de.md, mẫu 0000-template.md)
 │   ├── sprints/sprint-plan.md        [SHARED]  task S1–S3 · demo-script.md [Hoàng Anh]
 │   └── api/                          contract API — README.md [SHARED] (kiểu dùng chung, interface gọi chéo)
 │       ├── auth.md  user.md  library.md  admin.md        [Hoàng Anh]
@@ -216,5 +221,9 @@ Quy trình: PR riêng tiêu đề `shared: …` → mô tả lý do + ảnh hư�
 - [ ] Chỉ thay đổi file thuộc vùng của owner (hoặc PR `shared:` riêng).
 - [ ] Contract trong `docs/api/<domain>.md` cập nhật khớp với code.
 - [ ] Business rule liên quan được kiểm tra (ghi số Rule trong PR).
+- [ ] Mọi tiêu chí chấp nhận (`US-xx-ACn`) của task PASS, có bằng chứng ghi trong PR (test hoặc bước kiểm tra thủ công).
 - [ ] `./mvnw test` và/hoặc `npm run lint && npm run build` pass.
 - [ ] Không có secret, file tạm, `console.log`/`System.out.println` debug.
+- [ ] PR đã review, **merge vào `main`**, và task được đánh dấu `[x]` ở `docs/sprints/sprint-plan.md` §6 trong chính PR đó.
+
+Quy trình đầy đủ (vòng đời task, Definition of Ready, quản lý thay đổi, kiểm thử): [`docs/process/quy-trinh-du-an.md`](docs/process/quy-trinh-du-an.md).
