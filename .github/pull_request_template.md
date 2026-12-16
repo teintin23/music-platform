@@ -22,7 +22,7 @@
 - [ ] `docs/api/<domain>.md` khớp với code; đổi FR/AC thì SRS và user-stories đã cập nhật
 - [ ] Rule liên quan có test (tên method ghi số rule, `@DisplayName` ghi ID tiêu chí)
 - [ ] UI theo `docs/conventions/design-system.md` (token màu, `components/ui`, lucide icon, không nền sáng); có ảnh chụp trước/sau
-- [ ] `./mvnw test` pass / `npm run lint && npm run build` pass
+- [ ] `./mvnw test` pass / `npm run lint && npm run build` pass (local) và CI xanh
 - [ ] Đổi schema? Đã ghi lệnh reset: `docker compose down -v && docker compose up -d`
 - [ ] Đã đánh dấu `[x]` cho task ở `docs/sprints/sprint-plan.md` §6
 - [ ] Không có secret, file tạm, log debug

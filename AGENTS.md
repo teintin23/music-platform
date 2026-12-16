@@ -69,6 +69,7 @@ music-platform/
 ├── .github/
 │   ├── CODEOWNERS                    [SHARED]  ép review đúng owner
 │   ├── ISSUE_TEMPLATE/bug.md         [SHARED]  issue chỉ dùng cho lỗi
+│   ├── workflows/ci.yml              [SHARED]  CI: ./mvnw test + npm lint/build cho mọi PR
 │   └── pull_request_template.md      [SHARED]
 ├── docker/pgadmin/servers.json       [SHARED]
 │
@@ -222,7 +223,7 @@ Quy trình: PR riêng tiêu đề `shared: …` → mô tả lý do + ảnh hư�
 - [ ] Contract trong `docs/api/<domain>.md` cập nhật khớp với code.
 - [ ] Business rule liên quan được kiểm tra (ghi số Rule trong PR).
 - [ ] Mọi tiêu chí chấp nhận (`US-xx-ACn`) của task PASS, có bằng chứng ghi trong PR (test hoặc bước kiểm tra thủ công).
-- [ ] `./mvnw test` và/hoặc `npm run lint && npm run build` pass.
+- [ ] `./mvnw test` và/hoặc `npm run lint && npm run build` pass, và CI (`.github/workflows/ci.yml`) xanh trên PR.
 - [ ] Không có secret, file tạm, `console.log`/`System.out.println` debug.
 - [ ] PR đã review, **merge vào `main`**, và task được đánh dấu `[x]` ở `docs/sprints/sprint-plan.md` §6 trong chính PR đó.
 

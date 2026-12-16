@@ -121,7 +121,7 @@ flowchart LR
 | 5 | Code và test theo [SDD protocol](sdd-protocol.md); commit Conventional Commits có scope module: `feat(library): playlists API (Rules 15-18)` | Owner (+ AI agent) | [conventions](../conventions/backend.md) |
 | 6 | Mở PR vào `main`, < ~400 dòng, điền template: task, FR, AC, Rule, bằng chứng test, ảnh nếu đổi UI | Owner | `.github/pull_request_template.md` |
 | 7 | Review: code owner của mọi file bị sửa duyệt; PR `shared:` cần 2 người còn lại | CODEOWNERS | Review trong ≤ 2 giờ (sprint-plan §1) |
-| 8 | Merge vào `main` khi đủ duyệt và mọi kiểm tra local pass | Owner | Không push thẳng `main`, không `--force` |
+| 8 | Merge vào `main` khi đủ duyệt và **CI xanh** (job `backend` + `frontend`) | Owner | `.github/workflows/ci.yml`. CI đỏ thì không merge. Không push thẳng `main`, không `--force` |
 | 9 | Integration check trên `main` theo [checklist](../sprints/sprint-plan.md#7-checklist-integration-chạy-mỗi-tối-2100-và-trước-demo) | Integrator | Lỗi thuộc vùng ai người đó sửa đầu giờ sáng |
 | 10 | Đánh dấu `[x]` ở sprint-plan §6 **trong chính PR** hoàn thành task | Owner | |
 
@@ -161,6 +161,7 @@ Một task **xong** khi: mọi AC của task PASS và có bằng chứng · ch�
 | Tích hợp DB | `@SpringBootTest` trên PostgreSQL của Docker Compose, `@Transactional` rollback | Native SQL (chart, stats), trigger, transaction | Owner module |
 | Ràng buộc DB | Trigger/constraint trong `init.sql` | Lớp chặn cuối cho rule cấu trúc ([ADR 0002](../adr/0002-business-rules-in-database.md)) | Cả nhóm (PR `shared:`) |
 | Frontend tĩnh | ESLint + `next build` (type check) | Lỗi kiểu, lỗi lint | Owner trang |
+| CI | GitHub Actions ([`ci.yml`](../../.github/workflows/ci.yml)) | Mỗi PR và mỗi push vào `main`: `docker compose up` (init.sql + seed) → `./mvnw test`; `npm ci` → `lint` → `build` | Tự động |
 | Tích hợp hệ thống | [Checklist 21:00](../sprints/sprint-plan.md#7-checklist-integration-chạy-mỗi-tối-2100-và-trước-demo) trên `main` sau reset DB | Luồng xuyên module, AC giao diện | Integrator, cả nhóm |
 | Kiểm thử chéo | Bug bash S3-ALL (T7 10:00–12:00) | Mỗi người test vùng của người khác, mở issue | Cả nhóm |
 | Nghiệm thu | Kịch bản demo cuối mỗi sprint, `demo-script.md` (S3) | Đi lại luồng của sprint | Cả nhóm |
@@ -212,7 +213,7 @@ Mục tiêu: **mỗi rule ≥ 1 test mang số rule** (NFR-MNT-02); mỗi AC có
 | AI agent sửa ngoài vùng hoặc đoán sai API mới (Spring Boot 4, Next.js 16) | Trung bình | Cao | AGENTS.md luật vàng, task ghi rõ Output, lưu ý phiên bản trong conventions và `frontend/AGENTS.md`, review bắt buộc |
 | Sai số liệu chart/thống kê | Trung bình | Cao | Rule viết thành AC có số cụ thể; test với dữ liệu tự tạo; seed ≈ 20.000 play để kiểm bằng mắt |
 | Dữ liệu demo thiếu hoặc lỗi | Thấp | Cao | Seed sinh bằng tool (`tools/seed`), chạy lại được từ máy sạch; tập demo trên `git clone` mới |
-| Không có CI, `main` có thể vỡ | Trung bình | Cao | Kiểm tra local bắt buộc trước PR (AGENTS.md §2.6), integration check hằng tối; đề xuất CI ở §13 |
+| `main` bị vỡ do ghép code của nhiều người | Trung bình | Cao | CI chạy cho mọi PR và mỗi push vào `main`; kiểm tra local trước PR (AGENTS.md §2.6); integration check hằng tối |
 
 ## 12. Câu hỏi thường gặp — câu trả lời chuẩn
 
@@ -225,7 +226,7 @@ Mục tiêu: **mỗi rule ≥ 1 test mang số rule** (NFR-MNT-02); mỗi AC có
 5. **Yêu cầu thay đổi thì sao?** Sửa đặc tả trước qua PR `shared:` (tăng phiên bản SRS), rồi mới sửa code (§7).
 6. **Theo dõi tiến độ thế nào?** Bảng §6 trong sprint plan (đánh dấu trong PR hoàn thành task), PR trên GitHub, sync 09:00, integration check 21:00, demo cuối sprint.
 7. **Làm sao không dẫm chân nhau?** Sở hữu lát dọc; module backend gọi nhau chỉ qua package `api/`; entity tham chiếu nhau bằng ID; file chung chỉ sửa qua PR `shared:`.
-8. **Đảm bảo chất lượng thế nào?** Test theo rule và tiêu chí chấp nhận, ràng buộc DB làm lớp chặn cuối, review của code owner, integration check hằng tối trên DB reset sạch, bug bash chéo, kịch bản demo.
+8. **Đảm bảo chất lượng thế nào?** CI GitHub Actions chạy test backend và lint/build frontend cho mọi PR (đỏ thì không merge), test theo rule và tiêu chí chấp nhận, ràng buộc DB làm lớp chặn cuối, review của code owner, integration check hằng tối trên DB reset sạch, bug bash chéo, kịch bản demo.
 9. **Quyết định kỹ thuật lớn ghi ở đâu?** ADR trong `docs/adr/` (bối cảnh, quyết định, hệ quả).
 10. **Có dùng AI không?** Có, mỗi người dùng AI agent để code. Agent đọc `AGENTS.md`, làm theo [SDD protocol](sdd-protocol.md), chỉ sửa file trong vùng owner; code của agent qua cùng test và review như code người viết.
 11. **Rủi ro lớn nhất?** Thời gian và phụ thuộc giữa module; xử lý bằng contract-first, mock và cổng phụ thuộc có giờ (§11).
@@ -244,8 +245,9 @@ Những chỗ repo và thực tế chưa khớp. Không chốt thì mỗi ngư�
 - [ ] **Chốt vai trò PO / điều phối** (§3.2) và bỏ nhãn đề xuất.
 - [ ] **Merge các nhánh S1 của Hoàng Anh vào `main`.** Sprint plan §6 đánh dấu S1-HA-01…05 là xong, nhưng các PR đang xếp chồng lên nhau (PR #2 merge vào `hoanganh/feat/app-shell`, chưa vào `main`). Theo DoD, task chỉ xong khi đã merge vào `main`.
 - [ ] **Dọn nhánh cũ** `Skeleton_spring_board`, `sprint2-album-song-API` (tạo 20–22/11, trước quy ước nhánh `<owner>/<type>/<mô-tả>`): xoá hoặc ghi chú là không dùng.
-- [ ] **CI trên GitHub Actions** *(đề xuất, PR `shared:`)*: chạy `./mvnw test` với service PostgreSQL nạp `init.sql`, và `npm ci && npm run lint && npm run build` cho mỗi PR; bật "Require status checks" cùng branch protection cho `main`.
-- [ ] **Bật branch protection cho `main`** (Require PR + Require review from Code Owners) như ghi chú đầu `.github/CODEOWNERS`.
+- [x] **CI trên GitHub Actions**: `.github/workflows/ci.yml` (PR `hoanganh/chore/ci`, 16/12).
+- [ ] **`main` đang build frontend lỗi** (phát hiện khi thử CI, 16/12): `types/chart.ts`, `playback.ts`, `stats.ts` import `@/types/user` và `@/types/catalog` chưa có trên `main`. Hết lỗi khi chuỗi S1 của Hoàng Anh (`types/user.ts`) và contract S1-L-01 của Linh (`types/catalog.ts`) được merge.
+- [ ] **Bật branch protection cho `main`**: Require PR + Require review from Code Owners (ghi chú đầu `.github/CODEOWNERS`) + Require status checks `backend`, `frontend`.
 - [ ] **Frontend chưa có test tự động.** AC giao diện hiện kiểm tra thủ công; nếu muốn Playwright cho 1 luồng chính mỗi vai trò thì cần PR `shared:` thêm dependency.
 - [ ] **NFR-PER-02** (< 1 giây cho chart/thống kê): chốt con số hoặc bỏ.
 - [ ] **US-11-AC3**: Linh chốt `limit` > 50 trả 400 hay tự giới hạn.
