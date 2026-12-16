@@ -2,6 +2,7 @@
 
 > **[SHARED]** Agent: tìm task theo ID (vd `S1-HA-03`), đọc đúng các file trong **Input**, chỉ tạo/sửa file trong **Output**, xong khi đạt mọi **AC**.
 > Cập nhật trạng thái task ở bảng §6 trong cùng PR (đánh dấu `[x]`).
+> **Story** trỏ tới [`docs/spec/user-stories.md`](../spec/user-stories.md): tiêu chí chấp nhận nghiệp vụ `US-xx-ACn` nằm ở đó; **AC** của task bên dưới là phần kỹ thuật bổ sung. Task xong khi đạt cả hai. Yêu cầu gốc có mã: [`docs/spec/srs.md`](../spec/srs.md). Quy trình: [`docs/process/quy-trinh-du-an.md`](../process/quy-trinh-du-an.md).
 
 ## 1. Lịch tổng thể
 
@@ -80,7 +81,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Branch:** `tuananh/docs/contracts-playback` · **Commit:** `docs(api): freeze playback, chart and stats contracts with player hook`
 
 ### S1-HA-03 · Security, JWT, auth & user API
-- **Story:** US-01 Đăng ký / đăng nhập / sửa tài khoản (spec 2.1, 4.1) · Rules 2, 3
+- **Story:** US-01 Đăng ký / đăng nhập / đăng xuất; US-02 Quản lý tài khoản (API) (spec 2.1, 4.1) · Rules 2, 3
 - **Input:** `docs/api/auth.md`, `user.md`, README §1 (JWT claims), `docs/conventions/backend.md` §3–4, `database/init.sql` (bảng `app_user`), `database/seed/10_users.sql`
 - **Output:** `security/{SecurityConfig,JwtService,JwtAuthConverter,CurrentUserProviderImpl,PasswordConfig}.java`; `user/entity/AppUser.java`, `user/repository/AppUserRepository.java`, `user/service/{UserService,UserQueryService}.java`, `user/controller/UserController.java`, `user/dto/*`; `auth/controller/AuthController.java`, `auth/service/AuthService.java`, `auth/dto/*`; test `backend/src/test/java/com/musicplatform/{auth,user}/**`
 - **AC:**
@@ -133,7 +134,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Phụ thuộc:** S1-L-02, S1-L-03, S1-HA-03
 
 ### S1-L-05 · Home + Studio upload UI
-- **Story:** US-04, US-05 (UI)
+- **Story:** US-03, US-04, US-05 (UI)
 - **Input:** `docs/api/catalog.md`, README §4, `docs/conventions/frontend.md`
 - **Output:** `app/(main)/page.tsx`; `components/catalog/{NewestReleases,GenreChips}.tsx`; `app/studio/{layout.tsx,page.tsx,songs/page.tsx}`; `components/studio/{BecomeArtistForm,SongUploadForm,StudioSongTable}.tsx`; `services/{catalog,studio}.service.ts`
 - **AC:** home hiện 20 bài mới nhất + danh sách genre; bấm bài thì phát (qua `SongRow`); `/studio` khi chưa là artist hiện form "Trở thành artist", xong thì `useAuth().refresh()`; form upload đo duration bằng `new Audio(URL.createObjectURL(file))`, chặn trước khi gửi nếu ngoài 15–30s, chọn ≥ 1 genre, tìm featured artist; upload xong bài hiện trong bảng studio
@@ -169,6 +170,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Branch:** `hoanganh/feat/library-api` · **Commit:** `feat(library): playlists, liked songs and follows API (Rules 15-18)`
 
 ### S2-HA-02 · Library UI + nút dùng chung
+- **Story:** US-07, US-08, US-09 (UI)
 - **Input:** `docs/api/library.md`, README §4 (LikeButton, AddToPlaylistButton, FollowButton, SongRow)
 - **Output:** `app/(main)/library/{page.tsx,liked/page.tsx,following/page.tsx}`, `app/(main)/playlists/[playlistId]/page.tsx`; `components/library/{PlaylistGrid,CreatePlaylistModal,PlaylistHeader,PlaylistSongList,LikeButton,AddToPlaylistButton,FollowButton}.tsx`; `services/library.service.ts`
 - **AC:** tạo/đổi tên/xoá/đổi public-private; thêm bài từ mọi `SongRow` qua `AddToPlaylistButton`; đổi thứ tự bằng nút lên/xuống (gửi `PUT order`); Liked Songs tách khỏi playlist, phát được cả list; Following list; `FollowButton` cập nhật số follower ngay; playlist public của người khác xem được, không có nút sửa
@@ -183,6 +185,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Phụ thuộc:** S2-L-04 (dùng mock trước 17/12 12:00)
 
 ### S2-HA-04 · Admin UI + Account UI
+- **Story:** US-12 (UI); US-02 Quản lý tài khoản (UI)
 - **Input:** `docs/api/admin.md`, `user.md`, `catalog.md` (`POST /api/studio/profile`)
 - **Output:** `app/admin/{layout.tsx,page.tsx,catalog/page.tsx,genres/page.tsx}`; `components/admin/{CatalogTable,RemoveDialog,EditSongDialog,GenreManager}.tsx`; `services/admin.service.ts`; `app/(main)/account/page.tsx`; `components/auth/{AccountForm,ChangePasswordForm}.tsx`
 - **AC:** `/admin/*` chỉ admin (khác → redirect `/`); tab Songs/Albums/Artists có tìm kiếm, lọc removed, gỡ/khôi phục (hiện ai gỡ, lúc nào), sửa tên/genre; quản lý genre, xoá genre đang dùng hiện lỗi 409; trang account đổi username/email/password, nút "Trở thành artist" gọi `studioService.createProfile` của Linh
@@ -252,6 +255,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Hạn:** T6 18/12 12:00 · Ghi chú: Linh review `20_catalog.sql` (dữ liệu catalog)
 
 ### S3-HA-02 · Admin dashboard UI + seed library
+- **Story:** US-17 (UI) · Rules 20, 26
 - **Input:** `docs/api/stats.md` (mục `/api/admin/stats/*`), README §4 (`StatCard`, `ChartTable` của Tuấn Anh)
 - **Output:** `app/admin/dashboard/page.tsx`, `components/admin/{PlatformTotals,StreamsPerDayChart,ArtistFollowerTable}.tsx`; `database/seed/30_library.sql` (playlist, liked, follow cho tài khoản demo)
 - **AC:** dashboard hiện tổng số bài/user/artist/stream hôm nay, stream theo ngày 30 ngày, cả 3 chart, bảng follower mọi artist (bấm xem danh sách follower) — Rule 20, 26
