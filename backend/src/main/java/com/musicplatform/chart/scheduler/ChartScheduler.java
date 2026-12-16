@@ -1,6 +1,5 @@
 package com.musicplatform.chart.scheduler;
 
-import com.musicplatform.chart.config.ChartProperties;
 import com.musicplatform.chart.service.ChartBuilder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,12 +15,12 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class ChartScheduler {
     private final ChartBuilder chartBuilder;
-    private final ChartProperties chartProperties;
 
     /**
      * Run daily at 00:00 Asia/Ho_Chi_Minh (Rule 21).
+     * Default values provided to avoid requiring application.yml changes.
      */
-    @Scheduled(cron = "${app.chart.cron}", zone = "${app.chart.zone}")
+    @Scheduled(cron = "${app.chart.cron:0 0 0 * * *}", zone = "${app.chart.zone:Asia/Ho_Chi_Minh}")
     public void scheduledChartBuild() {
         log.info("Scheduled chart build started");
         try {
