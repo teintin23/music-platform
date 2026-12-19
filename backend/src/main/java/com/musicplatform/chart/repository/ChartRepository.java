@@ -26,4 +26,6 @@ public interface ChartRepository extends JpaRepository<Chart, Integer> {
         String period,
         LocalDateTime generatedTime
     );
+
+    Optional<Chart> findTopByOrderByGeneratedTimeDesc();
 }

@@ -96,10 +96,6 @@ public class ChartQueryRepository {
         return jdbcTemplate.queryForList(sql, from, to);
     }
 
-    /**
-     * Rule 24:
-     * Lấy rank của các item trong chart gần nhất trước đó cùng type + period.
-     */
     public Map<Integer, Integer> getPreviousRanks(String type, Integer chartId) {
         String sql = switch (type) {
             case "song" -> "SELECT song_id, chart_rank FROM chart_song WHERE chart_id = ?";
@@ -119,5 +115,58 @@ public class ChartQueryRepository {
             })).intValue(),
             row -> ((Number) row.get("chart_rank")).intValue()
         ));
+    }
+
+    public List<Map<String, Object>> getSongEntries(Integer chartId) {
+        String sql = """
+            SELECT
+                cs.song_id,
+                cs.chart_rank,
+                cs.previous_rank,
+                cs.total_stream,
+                cs.distinct_listener,
+                cs.total_listening_time,
+                cs.reached_time
+            FROM chart_song cs
+            WHERE cs.chart_id = ?
+            ORDER BY cs.chart_rank ASC
+            """;
+
+        return jdbcTemplate.queryForList(sql, chartId);
+    }
+
+    public List<Map<String, Object>> getArtistEntries(Integer chartId) {
+        String sql = """
+            SELECT
+                ca.artist_id,
+                ca.chart_rank,
+                ca.previous_rank,
+                ca.total_stream,
+                ca.distinct_listener,
+                ca.total_listening_time,
+                ca.reached_time
+            FROM chart_artist ca
+            WHERE ca.chart_id = ?
+            ORDER BY ca.chart_rank ASC
+            """;
+
+        return jdbcTemplate.queryForList(sql, chartId);
+    }
+
+    public List<Map<String, Object>> getListenerEntries(Integer chartId) {
+        String sql = """
+            SELECT
+                cl.user_id,
+                cl.chart_rank,
+                cl.previous_rank,
+                cl.total_stream,
+                cl.total_listening_time,
+                cl.reached_time
+            FROM chart_listener cl
+            WHERE cl.chart_id = ?
+            ORDER BY cl.chart_rank ASC
+            """;
+
+        return jdbcTemplate.queryForList(sql, chartId);
     }
 }
