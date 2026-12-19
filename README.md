@@ -30,6 +30,20 @@ Postgres dùng cổng host **5433** để không đụng PostgreSQL cài sẵn t
 
 Reset database sau khi `init.sql`/seed đổi: `docker compose down -v && docker compose up -d`.
 
+## Nạp dữ liệu demo
+
+`docker compose up -d` lần đầu (hoặc sau `down -v`) tự nạp 177 bài Deezer preview, 73 artist, 54 album vào DB. Riêng **file mp3** phải đẩy lên S3 một lần:
+
+```bash
+# 1. Chép 177 file mp3 (Drive nhóm) vào ./uploads/songs/   (gitignore, không commit)
+# 2. Đẩy lên bucket, key songs/<id>.mp3 — chạy lại được, chỉ đẩy file mới
+docker compose --profile seed run --rm seed-media
+```
+
+Mọi tài khoản seed có mật khẩu `password123`: `admin` (admin), `mai` và `tung` (artist, chưa có bài để demo upload), `minh` (listener), và mỗi artist Deezer một tài khoản (`amee`, `dualipa`, … — tra trong `deezer_data/songs.csv`).
+
+Sinh lại `database/seed/10_users.sql` + `20_catalog.sql` (cần `deezer_data/json/` từ Drive nhóm): `java tools/seed/SeedGenerator.java`, rồi reset DB như trên.
+
 ## Phân công
 
 | Thành viên | Vùng sở hữu |
