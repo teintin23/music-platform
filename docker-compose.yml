@@ -91,6 +91,32 @@ services:
       start_period: 20s
     # Bucket "${S3_BUCKET:-music}" do backend tự tạo khi khởi động (storage module — [Linh]).
 
+  seed-media:
+    # [Hoàng Anh] Đẩy mp3 demo lên bucket với key songs/<id>.mp3 (khớp song.file_url trong 20_catalog.sql).
+    # Không chạy với `up`; chỉ chạy khi gọi:  docker compose --profile seed run --rm seed-media
+    # Nguồn: ./uploads/songs (gitignore — lấy từ Drive nhóm). Chạy lại được: chỉ đẩy file mới/đổi.
+    image: amazon/aws-cli:2.43.7
+    profiles: ["seed"]
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:-rustfsadmin}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:-rustfsadmin}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-music}
+    volumes:
+      - ./uploads/songs:/seed/songs:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        ls /seed/songs/*.mp3 >/dev/null 2>&1 || { echo "Khong co mp3 trong ./uploads/songs"; exit 1; };
+        aws --endpoint-url http://storage:9000 s3api head-bucket --bucket "$$S3_BUCKET" 2>/dev/null
+        || aws --endpoint-url http://storage:9000 s3 mb "s3://$$S3_BUCKET";
+        aws --endpoint-url http://storage:9000 s3 sync /seed/songs "s3://$$S3_BUCKET/songs"
+        --exclude "*" --include "*.mp3" --content-type audio/mpeg --only-show-errors
+        && echo "Da dong bo $$(ls /seed/songs/*.mp3 | wc -l) file len s3://$$S3_BUCKET/songs"
+
 volumes:
   pg_data:
   pgadmin_data:
