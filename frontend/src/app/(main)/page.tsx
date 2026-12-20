@@ -1,9 +1,19 @@
-// Owner: [Linh] — Home: newest releases, browse by genre / artist (spec 4.4).
+// Owner: [Linh] — Trang chủ: bài mới phát hành, duyệt theo thể loại và nghệ sĩ (spec 4.4, US-05).
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { ArtistGrid } from "@/components/catalog/ArtistGrid";
+import { GenreChips } from "@/components/catalog/GenreChips";
+import { NewestReleases } from "@/components/catalog/NewestReleases";
+
 export default function HomePage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Music Platform</h1>
-      <p className="mt-2 text-sm opacity-70">Sprint 0 scaffold — trang chủ do Linh phụ trách.</p>
-    </section>
+    <div className="flex flex-col gap-8">
+      <NewestReleases>
+        <GenreChips />
+      </NewestReleases>
+      <section>
+        <SectionHeader title="Nghệ sĩ" href="/artists" />
+        <ArtistGrid size={6} paged={false} />
+      </section>
+    </div>
   );
 }
