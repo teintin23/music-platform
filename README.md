@@ -1,6 +1,6 @@
-# Music Streaming Platform — Group 5
+# Muzique — Music Streaming Platform (Group 5)
 
-Web nghe nhạc: Listener · Artist · Admin. Đặc tả: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf).
+Web nghe nhạc: Listener · Artist · Admin. Giao diện: [`docs/conventions/design-system.md`](docs/conventions/design-system.md). Đặc tả: [`docs/Project Proposal - Group 5.pdf`](docs/Project%20Proposal%20-%20Group%205.pdf).
 
 **Trước khi code (người hoặc AI agent): đọc [`AGENTS.md`](AGENTS.md)** — bản đồ sở hữu thư mục, ranh giới module, quy trình PR.
 
@@ -48,8 +48,21 @@ Sinh lại `database/seed/10_users.sql` + `20_catalog.sql` (cần `deezer_data/j
 
 | Thành viên | Vùng sở hữu |
 |---|---|
-| Hoàng Anh | Tài khoản, phân quyền, thư viện cá nhân (playlist, liked, follow), kiểm duyệt admin |
+| Hoàng Anh | Tài khoản, phân quyền, thư viện cá nhân (playlist, liked, follow), kiểm duyệt admin, UI admin dashboard, UI kit + app shell, dữ liệu demo |
 | Linh | Catalogue, artist workspace (upload), tìm kiếm & khám phá, lưu file nhạc |
-| Tuấn Anh | Player & lượt nghe, charts, thống kê listener/artist, admin dashboard |
+| Tuấn Anh | Player & lượt nghe, charts, thống kê listener/artist, API thống kê cho admin dashboard |
 
 Chi tiết từng thư mục: [AGENTS.md §3](AGENTS.md#3-bản-đồ-sở-hữu-ownership-map).
+
+## Tài liệu dự án
+
+| Tài liệu | Nội dung |
+|---|---|
+| [`docs/spec/srs.md`](docs/spec/srs.md) | Đặc tả yêu cầu (SRS): phạm vi, use case, yêu cầu chức năng/phi chức năng có mã |
+| [`docs/spec/user-stories.md`](docs/spec/user-stories.md) | User story và tiêu chí chấp nhận, bảng truy vết |
+| [`docs/spec/business-rules.md`](docs/spec/business-rules.md) | 28 business rule, nơi kiểm tra, owner |
+| [`docs/sprints/sprint-plan.md`](docs/sprints/sprint-plan.md) | Kế hoạch sprint, task theo ID, checklist tích hợp |
+| [`docs/process/quy-trinh-du-an.md`](docs/process/quy-trinh-du-an.md) | Quy trình phát triển: mô hình, vai trò, vòng đời task, kiểm thử, rủi ro |
+| [`docs/api/`](docs/api/README.md) · [`docs/adr/`](docs/adr/) | Contract API · quyết định kiến trúc |
+
+Mục lục đầy đủ và thứ tự đọc: [`docs/README.md`](docs/README.md).
