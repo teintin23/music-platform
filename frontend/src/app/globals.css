@@ -1,26 +1,62 @@
+/* [SHARED] Muzique — design tokens. Nguồn: docs/conventions/design-system.md.
+   Dùng class Tailwind sinh từ token (bg-surface, text-ink-soft, border-line, bg-accent…),
+   không chép mã hex vào component. Thêm/sửa token = PR shared:. */
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Nền & bề mặt (§2) */
+  --color-canvas: #0d0e12;          /* nền vùng nội dung */
+  --color-shell: #13141a;           /* sidebar, header */
+  --color-surface: #191b23;         /* card, ô tìm kiếm, pill thường */
+  --color-surface-hover: #242731;   /* hover / item active */
+  --color-glass: rgb(19 20 26 / 0.85); /* player bar, thanh sticky — đi kèm backdrop-blur-lg */
+
+  /* Màu nhấn (§2) */
+  --color-accent: #6366f1;
+  --color-accent-hover: #4f46e5;
+  --color-accent-violet: #7c3aed;
+
+  /* Chữ (§2) — không dùng #fff cho đoạn văn dài */
+  --color-ink: #f8fafc;
+  --color-ink-soft: #94a3b8;
+  --color-ink-muted: #64748b;
+
+  /* Viền (§2) */
+  --color-line: rgb(255 255 255 / 0.06);
+  --color-line-soft: rgb(255 255 255 / 0.04);
+
+  /* Trạng thái */
+  --color-danger: #f87171;
+  --color-online: #22c55e;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Badge / tag gradient (§2) */
+@utility bg-badge {
+  background-image: linear-gradient(135deg, rgb(99 102 241 / 0.2), rgb(168 85 247 / 0.2));
+}
+
+/* Trong @layer base để class tiện ích ghi đè được (CSS ngoài layer thắng mọi layer Tailwind). */
+@layer base {
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Thanh cuộn mảnh cho vùng nội dung */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2a2d38 transparent;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.35);
+  }
 }
