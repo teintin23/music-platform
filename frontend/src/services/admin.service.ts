@@ -2,6 +2,7 @@
 import { http } from "@/services/http";
 import type { Page } from "@/types/common";
 import type { GenreDto } from "@/types/catalog";
+import type { AdminOverview, ArtistFollowerStat, DayBucket, FollowerItem } from "@/types/stats";
 import type {
   AdminAlbumRow, AdminArtistRow, AdminSongRow, GenreAdminRow, GenreRequest,
   UpdateAlbumAdminRequest, UpdateArtistAdminRequest, UpdateSongAdminRequest,
@@ -48,4 +49,14 @@ export const adminService = {
     http<GenreDto>(`/admin/genres/${id}`, { method: "PATCH", body: json(body) }),
   /** 409 GENRE_IN_USE nếu còn bài dùng (Rule 11). */
   deleteGenre: (id: number) => http<void>(`/admin/genres/${id}`, { method: "DELETE" }),
+
+  // Dashboard — API của Tuấn Anh, contract docs/api/stats.md (Rules 20, 26).
+  overview: () => http<AdminOverview>("/admin/stats/overview"),
+  /** from, to: "YYYY-MM-DD", gồm cả hai đầu; backend trả đủ mọi ngày (0 nếu không có). */
+  streamsPerDay: (from: string, to: string) =>
+    http<DayBucket[]>(`/admin/stats/streams-per-day?from=${from}&to=${to}`),
+  artistFollowerStats: (page = 0, size = 20) =>
+    http<Page<ArtistFollowerStat>>(`/admin/stats/artists/followers?page=${page}&size=${size}`),
+  artistFollowers: (artistId: number, page = 0, size = 20) =>
+    http<Page<FollowerItem>>(`/admin/stats/artists/${artistId}/followers?page=${page}&size=${size}`),
 };
