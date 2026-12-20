@@ -18,8 +18,7 @@ export function ArtistView({ artistId }: { artistId: string }) {
     <QueryView query={query} loading={<DetailSkeleton />}>
       {(artist) => (
         <div className="flex flex-col gap-8">
-          {/* Nút Theo dõi: thêm <FollowButton artistId initialCount /> vào actions khi S2-HA-02 merge */}
-          <ArtistHeader artist={artist} actions={<PlayAllButton songs={[...artist.singles, ...artist.appearsOn]} />} />
+          <ArtistHeader key={artist.id} artist={artist} actions={<PlayAllButton songs={[...artist.singles, ...artist.appearsOn]} />} />
           {artist.albums.length > 0 && (
             <section>
               <SectionHeader title="Album" />

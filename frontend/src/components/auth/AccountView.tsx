@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { MicVocal } from "lucide-react";
 import { AccountForm } from "@/components/auth/AccountForm";
+import { BecomeArtistButton } from "@/components/auth/BecomeArtistButton";
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -56,10 +57,14 @@ export function AccountView() {
               </p>
             </div>
           </div>
-          <Link href="/studio"
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors duration-200 hover:bg-accent-hover active:bg-accent-hover">
-            {user.artistId !== null ? "Mở Studio" : "Trở thành artist"}
-          </Link>
+          {user.artistId !== null ? (
+            <Link href="/studio"
+                  className="inline-flex h-9 items-center justify-center rounded-lg bg-accent px-4 text-sm font-medium text-white transition-colors duration-200 hover:bg-accent-hover active:bg-accent-hover">
+              Mở Studio
+            </Link>
+          ) : (
+            <BecomeArtistButton defaultName={user.username} />
+          )}
         </Card>
       )}
     </div>
