@@ -2,6 +2,7 @@ package com.musicplatform.stats.service;
 
 import com.musicplatform.catalog.api.CatalogQueryApi;
 import com.musicplatform.catalog.api.dto.SongSummary;
+import com.musicplatform.catalog.api.dto.ArtistSummary;
 import com.musicplatform.common.dto.PageResponse;
 import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
@@ -138,13 +139,31 @@ public class AdminStatsService {
         long total = statsRepo.countTotalArtists();
         List<Map<String, Object>> rows = statsRepo.getArtistFollowerStats(page, size);
         
+        if (rows.isEmpty()) {
+            return PageResponse.empty(page, size);
+        }
+
+        List<Integer> artistIds = rows.stream()
+            .map(row -> ((Number) row.get("artist_id")).intValue())
+            .toList();
+        
+        Map<Integer, ArtistSummary> artists = catalog.findArtists(artistIds);
+
         List<ArtistFollowerStat> items = rows.stream()
-            .map(row -> new ArtistFollowerStat(
-                ((Number) row.get("artist_id")).intValue(),
-                (String) row.get("artist_name"),
-                ((Number) row.get("follower_count")).longValue(),
-                ((Number) row.get("new_followers_7d")).longValue()
-            ))
+            .map(row -> {
+                int artistId = ((Number) row.get("artist_id")).intValue();
+                ArtistSummary artist = artists.get(artistId);
+                // Fallback nếu artist bị xóa nhưng vẫn còn trong query (hiếm khi xảy ra nhờ WHERE removed_time IS NULL)
+                if (artist == null) {
+                    artist = new ArtistSummary(artistId, "Unknown", null);
+                }
+                return new ArtistFollowerStat(
+                    artist,
+                    ((Number) row.get("follower_count")).longValue(),
+                    ((Number) row.get("new_followers_7d")).longValue(),
+                    ((Number) row.get("new_followers_30d")).longValue()
+                );
+                })
             .toList();
         
         return PageResponse.of(items, page, size, total);

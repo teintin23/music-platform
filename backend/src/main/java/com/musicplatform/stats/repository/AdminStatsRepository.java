@@ -120,13 +120,13 @@ public class AdminStatsRepository {
         String sql = """
             SELECT
                 a.artist_id,
-                a.artist_name,
                 COUNT(f.user_id) AS follower_count,
-                COALESCE(SUM(CASE WHEN f.followed_time >= NOW() - INTERVAL '7 days' THEN 1 ELSE 0 END), 0) AS new_followers_7d
+                COALESCE(SUM(CASE WHEN f.followed_time >= NOW() - INTERVAL '7 days' THEN 1 ELSE 0 END), 0) AS new_followers_7d,
+                COALESCE(SUM(CASE WHEN f.followed_time >= NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END), 0) AS new_followers_30d
             FROM artist a
             LEFT JOIN follow f ON a.artist_id = f.artist_id
             WHERE a.removed_time IS NULL
-            GROUP BY a.artist_id, a.artist_name
+            GROUP BY a.artist_id
             ORDER BY follower_count DESC
             LIMIT ? OFFSET ?
             """;

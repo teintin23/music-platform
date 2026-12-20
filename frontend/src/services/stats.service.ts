@@ -44,4 +44,31 @@ export const statsService = {
     params.set("size", String(size));
     return http<Page<FollowerItem>>(`/stats/artist/followers?${params}`);
   },
+
+  // Admin stats
+  adminOverview: () =>
+    http<import("@/types/stats").AdminOverview>("/admin/stats/overview"),
+
+  adminStreamsPerDay: (from: string, to: string) =>
+    http<import("@/types/stats").DayBucket[]>(`/admin/stats/streams-per-day?from=${from}&to=${to}`),
+
+  adminTopSongs: (from: string, to: string, limit = 10) =>
+    http<import("@/types/stats").TopSongAdmin[]>(`/admin/stats/top-songs?from=${from}&to=${to}&limit=${limit}`),
+
+  adminRecentPlays: (limit = 50) =>
+    http<import("@/types/stats").RecentPlay[]>(`/admin/stats/recent-plays?limit=${limit}`),
+
+  adminArtistFollowers: (page = 0, size = 20) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("size", String(size));
+    return http<import("@/types/common").Page<import("@/types/stats").ArtistFollowerStat>>(`/admin/stats/artists/followers?${params}`);
+  },
+
+  adminArtistFollowerDetail: (artistId: number, page = 0, size = 20) => {
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("size", String(size));
+    return http<import("@/types/common").Page<import("@/types/stats").FollowerItem>>(`/admin/stats/artists/${artistId}/followers?${params}`);
+  },
 };

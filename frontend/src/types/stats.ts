@@ -59,4 +59,20 @@ export interface ArtistFollowerStat {
   newFollowers30d: number;
 }
 
+export interface TopSongAdmin {
+  song: SongSummary;
+  streams: number;
+  listeners: number;
+  totalListeningSec: number;
+}
+
+export interface RecentPlay {
+  playId: number;
+  startedTime: string;
+  secondListened: number;
+  isStream: boolean;
+  song: SongSummary;
+  user: UserSummary;
+}
+
 export type { PlayHistoryItem };
