@@ -35,5 +35,11 @@ interface FollowState     { following: boolean; followerCount: number }
 | PUT | `/api/library/following/{artistId}` | đăng nhập | — | `FollowState` (count đã +1) | 404 | 18 |
 | DELETE | `/api/library/following/{artistId}` | đăng nhập | — | `FollowState` | | 18 |
 
-`coverUrl` của playlist = cover của bài position 1 (hoặc null).
+`coverUrl` của playlist = cover của bài đầu tiên đang hiện (hoặc null).
+
+Bài bị admin gỡ (Rule 28) vẫn giữ dòng `playlist_song` / `liked_song` nhưng không được trả về:
+- `songCount`, `coverUrl`, `songs` và `position` trả về chỉ tính bài đang hiện (đánh số lại 1..k).
+- `PUT order`: `songIds` là đúng tập bài **đang hiện**; bài bị gỡ được xếp xuống cuối, giữ thứ tự cũ. Gỡ xong khôi phục thì bài hiện lại ở cuối.
+- `GET liked`: lọc bài bị gỡ trước khi phân trang, `totalItems` chỉ đếm bài đang hiện.
+- Like / follow / thêm vào playlist một bài hoặc artist đã gỡ → 404.
 Java: `library.api.FollowQueryApi` — xem README §3.
