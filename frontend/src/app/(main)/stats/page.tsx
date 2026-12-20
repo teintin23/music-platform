@@ -20,50 +20,52 @@ const periods: { value: Period; label: string }[] = [
   { value: "all_time", label: "Tất cả" },
 ];
 
+type FetchState =
+  | { status: "loading" }
+  | { status: "success"; summary: ListenerSummary; buckets: TimeBucket[]; history: PlayHistoryItem[] }
+  | { status: "error"; message: string };
+
 export default function StatsPage() {
-  const [period, setPeriod] = useState<Period>("all_time"); // Mặc định "all_time" để thấy dữ liệu seed
-  const [summary, setSummary] = useState<ListenerSummary | null>(null);
-  const [buckets, setBuckets] = useState<TimeBucket[]>([]);
-  const [history, setHistory] = useState<PlayHistoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [period, setPeriod] = useState<Period>("all_time");
+  
+  const [state, setState] = useState<FetchState>({ status: "loading" });
+  const [lastFetched, setLastFetched] = useState<Period>("all_time");
+
+  // Reset state synchronously during render when dependencies change.
+  // This avoids the "setState in effect" lint error and prevents cascading renders.
+  if (lastFetched !== period) {
+    setLastFetched(period);
+    setState({ status: "loading" });
+  }
 
   useEffect(() => {
     const token = getToken();
     if (!token) {
-      // Nếu chưa có token, tạm thời bỏ qua redirect để bạn có thể thấy UI (hoặc dùng token giả như đã hướng dẫn)
+      // Tạm thời bỏ qua redirect để test UI, hoặc giữ lại nếu đã có trang login
       // window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       // return;
     }
-
-    setLoading(true);
-    setError(null);
 
     Promise.all([
       statsService.summary(period),
       statsService.listeningTime("day"),
       statsService.history(undefined, undefined, 0, 20),
     ])
-      .then(([s, b, h]) => {
-        setSummary(s);
-        setBuckets(b);
-        setHistory(h.items);
+      .then(([summary, buckets, historyPage]) => {
+        setState({ 
+          status: "success", 
+          summary, 
+          buckets, 
+          history: historyPage.items 
+        });
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Không thể tải thống kê"))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        setState({ 
+          status: "error", 
+          message: err instanceof Error ? err.message : "Không thể tải thống kê" 
+        });
+      });
   }, [period]);
-
-  if (loading) {
-    return <p className="text-sm text-zinc-400">Đang tải thống kê…</p>;
-  }
-
-  if (error) {
-    return <p className="text-sm text-red-400">{error}</p>;
-  }
-
-  if (!summary) {
-    return null;
-  }
 
   function formatDuration(seconds: number): string {
     const hours = Math.floor(seconds / 3600);
@@ -71,6 +73,20 @@ export default function StatsPage() {
     if (hours > 0) return `${hours}h ${minutes}m`;
     return `${minutes}m`;
   }
+
+  if (state.status === "loading") {
+    return <p className="text-sm text-zinc-400">Đang tải thống kê…</p>;
+  }
+
+  if (state.status === "error") {
+    return <p className="text-sm text-red-400">{state.message}</p>;
+  }
+
+  if (state.status !== "success") {
+    return null;
+  }
+
+  const { summary, buckets, history } = state;
 
   return (
     <section className="space-y-6">
