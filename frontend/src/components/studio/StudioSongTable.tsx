@@ -23,7 +23,7 @@ export function StudioSongTable({ songs, onChanged }: { songs: StudioSong[]; onC
         return (
           <SongRow key={song.id} song={song} index={i} queue={songs} actions={
             <div className="flex items-center justify-end gap-2 sm:w-48">
-              <span className="text-[13px] whitespace-nowrap text-ink-muted tabular-nums">
+              <span className="text-[13px] whitespace-nowrap text-ink-soft tabular-nums">
                 {song.streamCount.toLocaleString("vi-VN")} lượt
               </span>
               {isMain ? (

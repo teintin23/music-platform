@@ -53,10 +53,10 @@ function Matches({ keyword, selected, onPick }: {
   const { user } = useAuth();
   const query = useCatalogQuery(`featured-${keyword}`, () => searchService.search(keyword));
   if (query.error) return <p className="text-xs text-danger">{errorMessage(query.error)}</p>;
-  if (!query.data) return <p className="text-xs text-ink-muted">Đang tìm…</p>;
+  if (!query.data) return <p className="text-xs text-ink-soft">Đang tìm…</p>;
   // Người upload luôn là nghệ sĩ chính nên không chọn làm góp mặt
   const matches = query.data.artists.filter((a) => a.id !== user?.artistId && !selected.some((s) => s.id === a.id));
-  if (matches.length === 0) return <p className="text-xs text-ink-muted">Không tìm thấy nghệ sĩ phù hợp.</p>;
+  if (matches.length === 0) return <p className="text-xs text-ink-soft">Không tìm thấy nghệ sĩ phù hợp.</p>;
   return (
     <ul className="max-h-48 overflow-y-auto rounded-xl border border-line bg-shell p-1">
       {matches.map((a) => (
