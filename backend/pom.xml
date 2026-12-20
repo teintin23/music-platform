@@ -51,6 +51,12 @@
 			<artifactId>minio</artifactId>
 			<version>${minio.version}</version>
 		</dependency>
+		<!-- minio kéo okhttp 5 bản multiplatform, jar rỗng với Maven; class thật nằm ở okhttp-jvm -->
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp-jvm</artifactId>
+			<version>5.5.1</version>
+		</dependency>
 		<!-- OpenAPI / Swagger UI: API contract cho frontend -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
