@@ -2,9 +2,9 @@
 import { http } from "@/services/http";
 import type { Page } from "@/types/common";
 import type { GenreDto } from "@/types/catalog";
-import type { AdminOverview, ArtistFollowerStat, DayBucket, FollowerItem } from "@/types/stats";
+import type { ArtistFollowerStat, DayBucket, FollowerItem } from "@/types/stats";
 import type {
-  AdminAlbumRow, AdminArtistRow, AdminSongRow, GenreAdminRow, GenreRequest,
+  AdminAlbumRow, AdminPlatformOverview, AdminArtistRow, AdminSongRow, GenreAdminRow, GenreRequest,
   UpdateAlbumAdminRequest, UpdateArtistAdminRequest, UpdateSongAdminRequest,
 } from "@/types/admin";
 
@@ -51,8 +51,10 @@ export const adminService = {
   deleteGenre: (id: number) => http<void>(`/admin/genres/${id}`, { method: "DELETE" }),
 
   // Dashboard — API của Tuấn Anh, contract docs/api/stats.md (Rules 20, 26).
-  overview: () => http<AdminOverview>("/admin/stats/overview"),
-  /** from, to: "YYYY-MM-DD", gồm cả hai đầu; backend trả đủ mọi ngày (0 nếu không có). */
+  // from, to: ngày-giờ local "YYYY-MM-DDTHH:mm:ss" (API thật ở #24 nhận date-time).
+  overview: (from: string, to: string) =>
+    http<AdminPlatformOverview>(`/admin/stats/overview?from=${from}&to=${to}`),
+  /** Backend trả đủ mọi ngày trong khoảng, ngày không có stream là 0 (US-17-AC2). */
   streamsPerDay: (from: string, to: string) =>
     http<DayBucket[]>(`/admin/stats/streams-per-day?from=${from}&to=${to}`),
   artistFollowerStats: (page = 0, size = 20) =>

@@ -12,6 +12,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Spinner } from "@/components/ui/Spinner";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";
 import { adminService } from "@/services/admin.service";
+import { HttpError } from "@/services/http";
 import type { Page } from "@/types/common";
 import type { ArtistSummary } from "@/types/catalog";
 
@@ -36,13 +37,21 @@ function Pager<T>({ page, data, onPage }: { page: number; data: Page<T>; onPage:
 export function ArtistFollowerTable() {
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<ArtistSummary | null>(null);
-  const query = useCatalogQuery(`admin:artist-followers:${page}`, () => adminService.artistFollowerStats(page, PAGE_SIZE));
+  // 404 = backend chưa có endpoint follower (Rule 20) → báo gọn thay vì trang lỗi.
+  // Không trả null: QueryView coi data === null là đang tải.
+  const query = useCatalogQuery(`admin:artist-followers:${page}`, () =>
+    adminService.artistFollowerStats(page, PAGE_SIZE).catch((err: unknown) => {
+      if (err instanceof HttpError && err.status === 404) return "unavailable" as const;
+      throw err;
+    }));
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-line-soft bg-surface p-5">
       <h2 className="text-[15px] font-medium text-ink">Người theo dõi theo nghệ sĩ</h2>
       <QueryView query={query} loading={<Spinner />}>
-        {(data) => data.items.length === 0 ? (
+        {(data) => data === "unavailable" ? (
+          <EmptyState title="Chưa có số liệu người theo dõi" description="Máy chủ chưa cung cấp thống kê follower theo nghệ sĩ." />
+        ) : data.items.length === 0 ? (
           <EmptyState title="Chưa có nghệ sĩ nào" />
         ) : (
           <>

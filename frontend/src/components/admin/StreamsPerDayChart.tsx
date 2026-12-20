@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { QueryView } from "@/components/catalog/QueryView";
+import { lastDays } from "@/components/admin/dateRange";
 import { Tabs } from "@/components/ui/Tabs";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";
 import { cn } from "@/lib/cn";
@@ -16,19 +17,6 @@ const RANGES = [
   { id: "30" as const, label: "30 ngày" },
   { id: "60" as const, label: "60 ngày" },
 ];
-
-/** Ngày theo giờ máy, dạng YYYY-MM-DD. */
-function isoDay(d: Date) {
-  const p = (x: number) => String(x).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-}
-
-function rangeOf(days: number) {
-  const to = new Date();
-  const from = new Date(to);
-  from.setDate(to.getDate() - (days - 1));
-  return { from: isoDay(from), to: isoDay(to) };
-}
 
 /** "2026-12-20" → "20/12" (không qua Date để khỏi lệch múi giờ). */
 const shortDate = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -44,7 +32,7 @@ export function StreamsPerDayChart() {
   const [range, setRange] = useState<Range>("30");
   // Tính ngày trong fetcher (chạy ở trình duyệt): Next 16 không cho new Date() lúc prerender.
   const query = useCatalogQuery(`admin:streams:${range}`, () => {
-    const { from, to } = rangeOf(Number(range));
+    const { from, to } = lastDays(Number(range));
     return adminService.streamsPerDay(from, to);
   });
   const days = query.data;
