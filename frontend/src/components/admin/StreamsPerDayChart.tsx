@@ -42,15 +42,21 @@ function niceMax(v: number) {
 
 export function StreamsPerDayChart() {
   const [range, setRange] = useState<Range>("30");
-  const { from, to } = rangeOf(Number(range));
-  const query = useCatalogQuery(`admin:streams:${from}:${to}`, () => adminService.streamsPerDay(from, to));
+  // Tính ngày trong fetcher (chạy ở trình duyệt): Next 16 không cho new Date() lúc prerender.
+  const query = useCatalogQuery(`admin:streams:${range}`, () => {
+    const { from, to } = rangeOf(Number(range));
+    return adminService.streamsPerDay(from, to);
+  });
+  const days = query.data;
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-line-soft bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-[15px] font-medium text-ink">Stream theo ngày</h2>
-          <p className="text-xs text-ink-muted">{shortDate(from)} – {shortDate(to)}</p>
+          {days && days.length > 0 && (
+            <p className="text-xs text-ink-muted">{shortDate(days[0].date)} – {shortDate(days[days.length - 1].date)}</p>
+          )}
         </div>
         <Tabs tabs={RANGES} value={range} onChange={setRange} />
       </div>
