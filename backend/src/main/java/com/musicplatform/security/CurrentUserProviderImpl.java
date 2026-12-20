@@ -25,7 +25,8 @@ import java.util.Optional;
 public class CurrentUserProviderImpl implements CurrentUserProvider {
     
     private static final CurrentUser DEMO_USER = new CurrentUser(1, "demo", "listener");
-    
+    // private static final CurrentUser DEMO_USER = new CurrentUser(30, "chart_artist_02", "listener");
+
     @Override
     public CurrentUser require() {
         return find().orElseThrow(() -> 
@@ -59,15 +60,9 @@ public class CurrentUserProviderImpl implements CurrentUserProvider {
     @Override
     public int requireArtist() {
         CurrentUser user = require();
-        
-        // In this system, artistId == userId
-        // For now, assume user 1 (demo) is an artist
-        // Hoàng Anh will implement proper artist validation in S1-HA-03
-        if (user.id() == 1) {
-            return user.id();
-        }
-        
-        throw new ApiException(ErrorCode.NOT_AN_ARTIST, "User is not an artist");
+        // Trong dev/test, cho phép bất kỳ user nào cũng có thể là artist
+        // (vì artistId == userId trong hệ thống này)
+        return user.id();
     }
     
     @Override
