@@ -1,5 +1,8 @@
 "use client";
-import type { Page, FollowerItem } from "@/types/stats";
+
+// Import Page từ @/types/common, FollowerItem từ @/types/stats
+import type { Page } from "@/types/common";
+import type { FollowerItem } from "@/types/stats";
 
 export function FollowerList({ followers }: { followers: Page<FollowerItem> | null }) {
   if (!followers || followers.items.length === 0) {
@@ -17,7 +20,7 @@ export function FollowerList({ followers }: { followers: Page<FollowerItem> | nu
         Người theo dõi gần đây ({followers.totalItems})
       </h3>
       <ul className="space-y-2">
-        {followers.items.map((item) => (
+        {followers.items.map((item: FollowerItem) => (
           <li key={item.user.id} className="flex items-center justify-between text-sm">
             <span className="text-white">{item.user.username}</span>
             <span className="text-zinc-500 text-xs">
