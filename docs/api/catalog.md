@@ -56,4 +56,12 @@ interface UpdateAlbumRequest { title: string }
 Upload là 1 transaction: lưu file lên storage → insert `song` + `song_artist` + `song_genre` → commit (trigger deferred kiểm Rule 5, 8, 9). Lỗi DB thì xoá object vừa upload.
 Object key: `songs/{uuid}.mp3`, `covers/{uuid}.{ext}`, `avatars/{uuid}.{ext}`; DB lưu **key**, API trả URL presigned.
 
+Quy tắc kiểm tra khi upload / sửa:
+
+- File nhạc phải khai `audio/mpeg` **và** mở đầu bằng thẻ ID3 hoặc frame MPEG Layer III; sai → `INVALID_AUDIO`.
+- Ảnh (`cover`, `avatar`): JPEG, PNG, WebP, GIF; cover ≤ 10 MB, avatar ≤ 2 MB; sai → `VALIDATION_FAILED`. Không nhận SVG.
+- `genreIds` hoặc `featuredArtistIds` chứa id không tồn tại → `VALIDATION_FAILED`.
+- `UpdateSongRequest`: trường không gửi thì giữ nguyên; `albumId: null` chuyển bài thành single.
+
 Java: `catalog.api.CatalogQueryApi`, `CatalogModerationApi` — xem README §3.
+`catalog.api.CatalogSearchApi` (module `search` gọi): `searchSongs | searchArtists | searchAlbums(String keyword, int limit)` — so tên không phân biệt hoa thường, bỏ item đã gỡ.
