@@ -2,6 +2,7 @@ package com.musicplatform.stats.service;
 
 import com.musicplatform.catalog.api.CatalogQueryApi;
 import com.musicplatform.catalog.api.dto.SongSummary;
+import com.musicplatform.common.dto.PageResponse;
 import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.stats.dto.*;
@@ -14,9 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,60 +25,54 @@ import java.util.stream.Collectors;
 public class AdminStatsService {
 
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-    private static final DateTimeFormatter ISO_FMT = DateTimeFormatter.ISO_LOCAL_DATE_TIME;
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
     private final AdminStatsRepository statsRepo;
     private final CatalogQueryApi catalog;
     private final UserQueryApi userQueryApi;
 
-    public AdminOverview getOverview(LocalDateTime from, LocalDateTime to) {
+    // 1. GET /overview (không tham số, trả về số liệu hôm nay)
+    public AdminOverview getOverview() {
+        LocalDate today = LocalDate.now(ZONE);
+        LocalDateTime from = today.atStartOfDay();
+        LocalDateTime to = from.plusDays(1);
+        
         long totalUsers = statsRepo.countTotalUsers();
         long totalSongs = statsRepo.countTotalSongs();
+        long totalArtists = statsRepo.countTotalArtists();
         Map<String, Object> playStats = statsRepo.countPlaysAndStreams(from, to);
-        long totalPlays = ((Number) playStats.get("total_plays")).longValue();
-        long totalStreams = ((Number) playStats.get("total_streams")).longValue();
-        long dailyActiveUsers = statsRepo.countDailyActiveUsers(from, to);
+        long streamsToday = ((Number) playStats.get("total_streams")).longValue();
 
-        return new AdminOverview(
-            new AdminOverview.Period(from.format(ISO_FMT), to.format(ISO_FMT)),
-            totalUsers,
-            totalSongs,
-            totalPlays,
-            totalStreams,
-            dailyActiveUsers
-        );
+        return new AdminOverview(totalSongs, totalUsers, totalArtists, streamsToday);
     }
 
-    /**
-     * GET /api/admin/stats/streams-per-day?from&to
-     * Rule: Returns EVERY day in the range, even days with 0 streams.
-     */
-    public List<StreamsPerDay> getStreamsPerDay(LocalDateTime from, LocalDateTime to) {
-        List<Map<String, Object>> rows = statsRepo.getStreamsPerDay(from, to);
+    // 2. GET /streams-per-day?from&to (LocalDate)
+    public List<StreamsPerDay> getStreamsPerDay(LocalDate from, LocalDate to) {
+        LocalDateTime fromDateTime = from.atStartOfDay();
+        LocalDateTime toDateTime = to.plusDays(1).atStartOfDay();
         
-        // Map results by date
+        List<Map<String, Object>> rows = statsRepo.getStreamsPerDay(fromDateTime, toDateTime);
+        
         Map<String, Long> streamsByDate = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) {
-            String date = (String) row.get("date");
-            long streams = ((Number) row.get("streams")).longValue();
-            streamsByDate.put(date, streams);
+            streamsByDate.put((String) row.get("date"), ((Number) row.get("streams")).longValue());
         }
         
-        // Generate complete date range and fill gaps with 0
-        List<LocalDate> dateRange = statsRepo.generateDateRange(from.toLocalDate(), to.toLocalDate());
-        
+        List<LocalDate> dateRange = statsRepo.generateDateRange(from, to);
         return dateRange.stream()
             .map(date -> {
                 String dateStr = date.format(DATE_FMT);
-                long streams = streamsByDate.getOrDefault(dateStr, 0L);
-                return new StreamsPerDay(dateStr, streams);
+                return new StreamsPerDay(dateStr, streamsByDate.getOrDefault(dateStr, 0L));
             })
             .toList();
     }
 
-    public List<TopSongAdmin> getTopSongs(LocalDateTime from, LocalDateTime to, int limit) {
-        List<Map<String, Object>> rows = statsRepo.getTopSongs(from, to, limit);
+    // 3. GET /top-songs?from&to&limit (Sửa thành nhận LocalDate)
+    public List<TopSongAdmin> getTopSongs(LocalDate from, LocalDate to, int limit) {
+        LocalDateTime fromDateTime = from.atStartOfDay();
+        LocalDateTime toDateTime = to.plusDays(1).atStartOfDay();
         
+        List<Map<String, Object>> rows = statsRepo.getTopSongs(fromDateTime, toDateTime, limit);
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -102,22 +97,15 @@ public class AdminStatsService {
             .toList();
     }
 
+    // 4. GET /recent-plays?limit
     public List<RecentPlay> getRecentPlays(int limit) {
         List<Map<String, Object>> rows = statsRepo.getRecentPlays(limit);
-        
         if (rows.isEmpty()) {
             return List.of();
         }
         
-        List<Integer> songIds = rows.stream()
-            .map(row -> ((Number) row.get("song_id")).intValue())
-            .distinct()
-            .toList();
-        
-        List<Integer> userIds = rows.stream()
-            .map(row -> ((Number) row.get("user_id")).intValue())
-            .distinct()
-            .toList();
+        List<Integer> songIds = rows.stream().map(row -> ((Number) row.get("song_id")).intValue()).distinct().toList();
+        List<Integer> userIds = rows.stream().map(row -> ((Number) row.get("user_id")).intValue()).distinct().toList();
         
         Map<Integer, SongSummary> songs = catalog.findSongs(songIds);
         Map<Integer, UserSummary> users = userQueryApi.findByIds(userIds);
@@ -143,5 +131,46 @@ public class AdminStatsService {
                 );
             })
             .toList();
+    }
+
+    // 5. GET /artists/followers?page&size
+    public PageResponse<ArtistFollowerStat> getArtistFollowers(int page, int size) {
+        long total = statsRepo.countTotalArtists();
+        List<Map<String, Object>> rows = statsRepo.getArtistFollowerStats(page, size);
+        
+        List<ArtistFollowerStat> items = rows.stream()
+            .map(row -> new ArtistFollowerStat(
+                ((Number) row.get("artist_id")).intValue(),
+                (String) row.get("artist_name"),
+                ((Number) row.get("follower_count")).longValue(),
+                ((Number) row.get("new_followers_7d")).longValue()
+            ))
+            .toList();
+        
+        return PageResponse.of(items, page, size, total);
+    }
+
+    // 6. GET /artists/{artistId}/followers?page&size
+    public PageResponse<FollowerItem> getArtistFollowerDetail(int artistId, int page, int size) {
+        long total = statsRepo.countFollowersForArtist(artistId);
+        List<Map<String, Object>> rows = statsRepo.getFollowersForArtist(artistId, page, size);
+        
+        if (rows.isEmpty()) return PageResponse.empty(page, size);
+        
+        List<Integer> userIds = rows.stream()
+            .map(row -> ((Number) row.get("user_id")).intValue())
+            .toList();
+        
+        Map<Integer, UserSummary> users = userQueryApi.findByIds(userIds);
+        
+        List<FollowerItem> items = rows.stream()
+            .filter(row -> users.containsKey(((Number) row.get("user_id")).intValue()))
+            .map(row -> new FollowerItem(
+                users.get(((Number) row.get("user_id")).intValue()),
+                row.get("followed_time").toString()
+            ))
+            .toList();
+        
+        return PageResponse.of(items, page, size, total);
     }
 }

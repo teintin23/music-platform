@@ -109,4 +109,44 @@ public class AdminStatsRepository {
         }
         return dates;
     }
+
+    public long countTotalArtists() {
+        Long count = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM artist WHERE removed_time IS NULL", Long.class);
+        return count == null ? 0 : count;
+    }
+
+    public List<Map<String, Object>> getArtistFollowerStats(int page, int size) {
+        String sql = """
+            SELECT
+                a.artist_id,
+                a.artist_name,
+                COUNT(f.user_id) AS follower_count,
+                COALESCE(SUM(CASE WHEN f.followed_time >= NOW() - INTERVAL '7 days' THEN 1 ELSE 0 END), 0) AS new_followers_7d
+            FROM artist a
+            LEFT JOIN follow f ON a.artist_id = f.artist_id
+            WHERE a.removed_time IS NULL
+            GROUP BY a.artist_id, a.artist_name
+            ORDER BY follower_count DESC
+            LIMIT ? OFFSET ?
+            """;
+        return jdbc.queryForList(sql, size, page * size);
+    }
+
+    public long countFollowersForArtist(int artistId) {
+        Long count = jdbc.queryForObject(
+            "SELECT COUNT(*) FROM follow WHERE artist_id = ?", Long.class, artistId);
+        return count == null ? 0 : count;
+    }
+
+    public List<Map<String, Object>> getFollowersForArtist(int artistId, int page, int size) {
+        String sql = """
+            SELECT user_id, followed_time
+            FROM follow
+            WHERE artist_id = ?
+            ORDER BY followed_time DESC
+            LIMIT ? OFFSET ?
+            """;
+        return jdbc.queryForList(sql, artistId, size, page * size);
+    }
 }

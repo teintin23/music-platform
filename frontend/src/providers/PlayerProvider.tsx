@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { SongSummary } from "@/types/catalog";
 import { playbackService } from "@/services/playback.service";
+import { API_BASE_URL } from "@/services/http"; 
 
 export interface PlayerContextValue {
   current: SongSummary | null;
@@ -54,13 +55,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const reportedRef = useRef(false);
   const isPlayingRef = useRef(false);
 
-  // Keep ref in sync with state
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
 
   // =========================================================================
-  // 1. DEFINE CALLBACKS FIRST (so useEffect closures can safely reference them)
+  // 1. DEFINE CALLBACKS FIRST
   // =========================================================================
 
   const reportPlay = useCallback(async () => {
@@ -122,8 +122,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [current, queue, startSong]);
 
+  const reportPlayRef = useRef(reportPlay);
+  const autoNextRef = useRef(autoNext);
+
+  useEffect(() => {
+    reportPlayRef.current = reportPlay;
+  }, [reportPlay]);
+
+  useEffect(() => {
+    autoNextRef.current = autoNext;
+  }, [autoNext]);
+
   // =========================================================================
-  // 2. EFFECTS (now safe to reference callbacks above)
+  // 2. EFFECTS
   // =========================================================================
 
   useEffect(() => {
@@ -149,8 +160,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     const onEnded = async () => {
       setIsPlaying(false);
-      await reportPlay();
-      autoNext();
+      await reportPlayRef.current();
+      autoNextRef.current();
     };
 
     audio.addEventListener("timeupdate", onTimeUpdate);
@@ -183,7 +194,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const token = localStorage.getItem("mp_token");
       if (!token) return;
 
-      fetch("/api/plays", {
+      fetch(`${API_BASE_URL}/plays`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -195,7 +206,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           secondListened,
         }),
         keepalive: true,
-      });
+      }).catch(() => {}); // Silent fail on pagehide
     };
 
     window.addEventListener("pagehide", onPageHide);

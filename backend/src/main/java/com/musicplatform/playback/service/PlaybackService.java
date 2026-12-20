@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 @Service
@@ -36,6 +37,13 @@ public class PlaybackService {
         }
 
         LocalDateTime startedTime = LocalDateTime.parse(request.startedTime(), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+
+        if (startedTime != null) {
+            LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+            if (startedTime.isAfter(now.plusMinutes(1))) {
+                throw new ApiException(ErrorCode.INVALID_PLAY, "startedTime cannot be more than 1 minute in the future");
+            }
+        }
 
         Play play = new Play();
         play.setUserId(userId);

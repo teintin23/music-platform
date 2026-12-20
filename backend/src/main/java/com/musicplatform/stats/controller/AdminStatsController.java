@@ -1,5 +1,6 @@
 package com.musicplatform.stats.controller;
 
+import com.musicplatform.common.dto.PageResponse;
 import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.security.CurrentUserProvider;
@@ -9,7 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -21,18 +22,15 @@ public class AdminStatsController {
     private final CurrentUserProvider currentUser;
 
     @GetMapping("/overview")
-    public AdminOverview overview(
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
-    ) {
-        currentUser.requireAdmin(); // Rule 20, 26
-        return statsService.getOverview(from, to);
+    public AdminOverview overview() {
+        currentUser.requireAdmin();
+        return statsService.getOverview();
     }
 
     @GetMapping("/streams-per-day")
     public List<StreamsPerDay> streamsPerDay(
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
     ) {
         currentUser.requireAdmin();
         return statsService.getStreamsPerDay(from, to);
@@ -40,8 +38,8 @@ public class AdminStatsController {
 
     @GetMapping("/top-songs")
     public List<TopSongAdmin> topSongs(
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
-        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
         @RequestParam(defaultValue = "10") int limit
     ) {
         currentUser.requireAdmin();
@@ -58,5 +56,24 @@ public class AdminStatsController {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "limit must be between 1 and 100");
         }
         return statsService.getRecentPlays(limit);
+    }
+
+    @GetMapping("/artists/followers")
+    public PageResponse<ArtistFollowerStat> artistFollowers(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        currentUser.requireAdmin();
+        return statsService.getArtistFollowers(page, size);
+    }
+
+    @GetMapping("/artists/{artistId}/followers")
+    public PageResponse<FollowerItem> artistFollowerDetail(
+        @PathVariable int artistId,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        currentUser.requireAdmin();
+        return statsService.getArtistFollowerDetail(artistId, page, size);
     }
 }

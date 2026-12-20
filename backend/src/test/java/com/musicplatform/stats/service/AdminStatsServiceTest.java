@@ -37,39 +37,34 @@ class AdminStatsServiceTest {
     private AdminStatsService service;
 
     @Test
-    void getOverview_returnsCorrectTotals() {
-        LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
-        LocalDateTime to = LocalDateTime.of(2026, 12, 31, 23, 59);
-
+    void getOverview_returnsCorrectTotalsForToday() {
+        // Mock repository calls
         when(statsRepo.countTotalUsers()).thenReturn(100L);
         when(statsRepo.countTotalSongs()).thenReturn(50L);
-        when(statsRepo.countPlaysAndStreams(from, to)).thenReturn(Map.of(
-            "total_plays", 1000L,
-            "total_streams", 700L
-        ));
-        when(statsRepo.countDailyActiveUsers(from, to)).thenReturn(42L);
+        when(statsRepo.countTotalArtists()).thenReturn(20L);
+        when(statsRepo.countPlaysAndStreams(any(LocalDateTime.class), any(LocalDateTime.class)))
+            .thenReturn(Map.of("total_plays", 1000L, "total_streams", 700L));
 
-        AdminOverview overview = service.getOverview(from, to);
+        AdminOverview overview = service.getOverview();
 
-        assertEquals(100L, overview.totalUsers());
         assertEquals(50L, overview.totalSongs());
-        assertEquals(1000L, overview.totalPlays());
-        assertEquals(700L, overview.totalStreams());
-        assertEquals(42L, overview.dailyActiveUsers());
+        assertEquals(100L, overview.totalUsers());
+        assertEquals(20L, overview.totalArtists());
+        assertEquals(700L, overview.streamsToday());
     }
 
     @Test
     void getStreamsPerDay_fillsGapsWithZeros() {
-        LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
-        LocalDateTime to = LocalDateTime.of(2026, 12, 5, 23, 59);
+        LocalDate from = LocalDate.of(2026, 12, 1);
+        LocalDate to = LocalDate.of(2026, 12, 5);
 
         // Only Dec 2 and Dec 4 have streams
-        when(statsRepo.getStreamsPerDay(from, to)).thenReturn(List.of(
+        when(statsRepo.getStreamsPerDay(any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(List.of(
             Map.of("date", "2026-12-02", "streams", 10L),
             Map.of("date", "2026-12-04", "streams", 25L)
         ));
 
-        when(statsRepo.generateDateRange(from.toLocalDate(), to.toLocalDate())).thenReturn(
+        when(statsRepo.generateDateRange(from, to)).thenReturn(
             List.of(
                 LocalDate.of(2026, 12, 1),
                 LocalDate.of(2026, 12, 2),
@@ -91,10 +86,10 @@ class AdminStatsServiceTest {
 
     @Test
     void getTopSongs_mapsSongSummaries() {
-        LocalDateTime from = LocalDateTime.of(2026, 12, 1, 0, 0);
-        LocalDateTime to = LocalDateTime.of(2026, 12, 31, 23, 59);
+        LocalDate from = LocalDate.of(2026, 12, 1);
+        LocalDate to = LocalDate.of(2026, 12, 31);
 
-        when(statsRepo.getTopSongs(from, to, 10)).thenReturn(List.of(
+        when(statsRepo.getTopSongs(any(LocalDateTime.class), any(LocalDateTime.class), eq(10))).thenReturn(List.of(
             Map.of("song_id", 1, "streams", 100L, "listeners", 50L, "total_listening_sec", 2500L)
         ));
 

@@ -28,4 +28,3 @@ public interface CatalogQueryApi {
     /** Id không tồn tại hoặc đã gỡ thì không có trong map. */
     Map<Integer, ArtistSummary> findArtists(Collection<Integer> artistIds);
 }
-

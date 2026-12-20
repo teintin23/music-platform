@@ -50,7 +50,7 @@ class CurrentUserProviderImpl implements CurrentUserProvider {
     public void requireAdmin() {
         CurrentUser user = require();
         if (!user.isAdmin()) {
-            throw new ApiException(ErrorCode.FORBIDDEN, "Admin access required");
+            throw new ApiException(ErrorCode.FORBIDDEN);
         }
     }
 }
