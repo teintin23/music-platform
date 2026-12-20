@@ -301,7 +301,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 | ID | Owner | Sprint | Trạng thái |
 |---|---|---|---|
 | S1-HA-01 · S1-HA-02 · S1-HA-03 · S1-HA-04 · S1-HA-05 | Hoàng Anh | S1 | [x] [x] [x] [x] [x] |
-| S1-L-01 · S1-L-02 · S1-L-03 · S1-L-04 · S1-L-05 | Linh | S1 | [x] [x] [x] [ ] [x] |
+| S1-L-01 · S1-L-02 · S1-L-03 · S1-L-04 · S1-L-05 | Linh | S1 | [x] [x] [x] [x] [x] |
 | S1-TA-01 · S1-TA-02 · S1-TA-03 | Tuấn Anh | S1 | [ ] [ ] [ ] |
 | S2-HA-01 · S2-HA-02 · S2-HA-03 · S2-HA-04 | Hoàng Anh | S2 | [x] [ ] [x] [x] |
 | S2-L-01 · S2-L-02 · S2-L-03 · S2-L-04 | Linh | S2 | [x] [x] [ ] [x] |

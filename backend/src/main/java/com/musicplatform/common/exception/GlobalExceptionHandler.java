@@ -1,7 +1,9 @@
 package com.musicplatform.common.exception;
 
 import com.musicplatform.common.dto.ErrorResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -73,8 +75,21 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    ResponseEntity<ErrorResponse> handleUploadTooLarge(MaxUploadSizeExceededException ex) {
-        return build(ErrorCode.VALIDATION_FAILED, "Uploaded file is too large");
+    ResponseEntity<ErrorResponse> handleUploadTooLarge(MaxUploadSizeExceededException ex, HttpServletRequest request) {
+        // Lỗi xảy ra trước khi vào controller, nên nhận biết upload nhạc qua URL (US-04-AC3)
+        boolean audio = "POST".equals(request.getMethod()) && "/api/studio/songs".equals(request.getRequestURI())
+                && !"cover".equals(oversizedField(ex));
+        return audio
+                ? build(ErrorCode.INVALID_AUDIO, "MP3 file must not exceed 10 MB")
+                : build(ErrorCode.VALIDATION_FAILED, "Uploaded file is too large");
+    }
+
+    /** Tên field vượt giới hạn; null khi cả request vượt giới hạn (Tomcat không cho biết field nào). */
+    private static String oversizedField(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof FileSizeLimitExceededException tooLarge) return tooLarge.getFieldName();
+        }
+        return null;
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
