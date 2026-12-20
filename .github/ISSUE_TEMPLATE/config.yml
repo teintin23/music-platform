@@ -1,0 +1,3 @@
+# Tính năng mới không mở issue: thêm FR vào docs/spec/srs.md, story vào docs/spec/user-stories.md
+# và task vào docs/sprints/sprint-plan.md qua PR `shared:` (docs/process/quy-trinh-du-an.md §7).
+blank_issues_enabled: false

@@ -1,13 +1,16 @@
-// [SHARED] App shell cho listener: sidebar + nội dung + player bar cố định ở đáy.
-// Chỉ sửa qua PR có review. Mỗi người chỉ thêm link sidebar của mình trong components/layout/Sidebar.
+// [SHARED] App shell cho listener: sidebar + header + nội dung + player bar cố định ở đáy.
+// Chỉ sửa qua PR shared:. Link sidebar khai báo trong components/layout/navItems.ts.
+// Giao diện theo docs/conventions/design-system.md.
+import { AppShell } from "@/components/layout/AppShell";
+
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="flex flex-1">
-        {/* TODO(SHARED): <Sidebar /> — components/layout/Sidebar.tsx */}
-        <main className="flex-1 p-6">{children}</main>
-      </div>
-      {/* TODO(Tuấn Anh): <PlayerBar /> — components/player/PlayerBar.tsx */}
-    </div>
+    <AppShell
+      // TODO(Tuấn Anh, S1-TA-03): player={<PlayerBar />} — thanh h-20 bg-glass backdrop-blur-lg border-t border-line,
+      // lưới 3 cột 1fr 2fr 1fr (design-system §4.4)
+      player={null}
+    >
+      {children}
+    </AppShell>
   );
 }

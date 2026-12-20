@@ -1,13 +1,93 @@
 -- Owner: [Hoàng Anh] — accounts (app_user).
--- Mật khẩu mọi tài khoản mẫu: password123  (hash BCrypt $2a$, tương thích Spring BCryptPasswordEncoder)
--- Giữ cố định user_id để các file seed khác tham chiếu được.
+-- SINH TU DONG boi tools/seed/SeedGenerator.java — KHONG sua tay, sua generator roi chay lai:
+--   java tools/seed/SeedGenerator.java
+-- Mật khẩu mọi tài khoản: password123  (BCrypt $2a$, tương thích Spring BCryptPasswordEncoder)
+-- Cố định: 1 admin, 2 mai (artist), 3 tung (artist), 4 minh (listener).
+-- Từ id 5: mỗi artist Deezer một tài khoản listener (username xem deezer_data/songs.csv).
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-INSERT INTO app_user (user_id, username, email, password_hash, role) VALUES
-    (1, 'admin', 'admin@musicplatform.local', crypt('password123', gen_salt('bf', 10)), 'admin'),
-    (2, 'mai',   'mai@musicplatform.local',   crypt('password123', gen_salt('bf', 10)), 'listener'),
-    (3, 'tung',  'tung@musicplatform.local',  crypt('password123', gen_salt('bf', 10)), 'listener'),
-    (4, 'minh',  'minh@musicplatform.local',  crypt('password123', gen_salt('bf', 10)), 'listener');
+INSERT INTO app_user (user_id, username, email, password_hash, role)
+SELECT v.user_id, v.username, v.email, pw.hash, v.role
+FROM (VALUES
+    (1, 'admin', 'admin@musicplatform.local', 'admin'),
+    (2, 'mai', 'mai@musicplatform.local', 'listener'),
+    (3, 'tung', 'tung@musicplatform.local', 'listener'),
+    (4, 'minh', 'minh@musicplatform.local', 'listener'),
+    (5, 'amee', 'amee@musicplatform.local', 'listener'),
+    (6, 'karik', 'karik@musicplatform.local', 'listener'),
+    (7, 'mytam', 'mytam@musicplatform.local', 'listener'),
+    (8, 'dualipa', 'dualipa@musicplatform.local', 'listener'),
+    (9, 'coldplay', 'coldplay@musicplatform.local', 'listener'),
+    (10, 'theweeknd', 'theweeknd@musicplatform.local', 'listener'),
+    (11, 'arianagrande', 'arianagrande@musicplatform.local', 'listener'),
+    (12, 'brunomars', 'brunomars@musicplatform.local', 'listener'),
+    (13, 'daftpunk', 'daftpunk@musicplatform.local', 'listener'),
+    (14, 'blackpink', 'blackpink@musicplatform.local', 'listener'),
+    (15, 'thechainsmokers', 'thechainsmokers@musicplatform.local', 'listener'),
+    (16, 'edsheeran', 'edsheeran@musicplatform.local', 'listener'),
+    (17, 'monstar', 'monstar@musicplatform.local', 'listener'),
+    (18, 'greyd', 'greyd@musicplatform.local', 'listener'),
+    (19, 'vuongbinh', 'vuongbinh@musicplatform.local', 'listener'),
+    (20, 'billieeilish', 'billieeilish@musicplatform.local', 'listener'),
+    (21, 'nicky', 'nicky@musicplatform.local', 'listener'),
+    (22, 'eltonjohn', 'eltonjohn@musicplatform.local', 'listener'),
+    (23, 'haanhtuan', 'haanhtuan@musicplatform.local', 'listener'),
+    (24, 'vu_music', 'vu_music@musicplatform.local', 'listener'),
+    (25, 'hoangthuylinh', 'hoangthuylinh@musicplatform.local', 'listener'),
+    (26, 'den', 'den@musicplatform.local', 'listener'),
+    (27, 'manbo', 'manbo@musicplatform.local', 'listener'),
+    (28, 'hieuthuhai', 'hieuthuhai@musicplatform.local', 'listener'),
+    (29, 'camilacabello', 'camilacabello@musicplatform.local', 'listener'),
+    (30, 'swedishhousemafia', 'swedishhousemafia@musicplatform.local', 'listener'),
+    (31, 'cukak', 'cukak@musicplatform.local', 'listener'),
+    (32, 'tlinh', 'tlinh@musicplatform.local', 'listener'),
+    (33, 'madihu', 'madihu@musicplatform.local', 'listener'),
+    (34, 'wrenevans', 'wrenevans@musicplatform.local', 'listener'),
+    (35, 'mewamazing', 'mewamazing@musicplatform.local', 'listener'),
+    (36, 'thanhbui', 'thanhbui@musicplatform.local', 'listener'),
+    (37, 'thanhlam', 'thanhlam@musicplatform.local', 'listener'),
+    (38, 'tungduong', 'tungduong@musicplatform.local', 'listener'),
+    (39, 'trang', 'trang@musicplatform.local', 'listener'),
+    (40, 'kaidinh', 'kaidinh@musicplatform.local', 'listener'),
+    (41, 'min', 'min@musicplatform.local', 'listener'),
+    (42, 'vanmaihuong', 'vanmaihuong@musicplatform.local', 'listener'),
+    (43, 'trungquan', 'trungquan@musicplatform.local', 'listener'),
+    (44, 'harmonie', 'harmonie@musicplatform.local', 'listener'),
+    (45, 'sontungmtp', 'sontungmtp@musicplatform.local', 'listener'),
+    (46, 'onionn', 'onionn@musicplatform.local', 'listener'),
+    (47, 'snoopdogg', 'snoopdogg@musicplatform.local', 'listener'),
+    (48, 'jennie', 'jennie@musicplatform.local', 'listener'),
+    (49, 'lilyrosedepp', 'lilyrosedepp@musicplatform.local', 'listener'),
+    (50, 'dearjane', 'dearjane@musicplatform.local', 'listener'),
+    (51, 'negav', 'negav@musicplatform.local', 'listener'),
+    (52, 'kewtiie', 'kewtiie@musicplatform.local', 'listener'),
+    (53, 'bichphuong', 'bichphuong@musicplatform.local', 'listener'),
+    (54, 'bray', 'bray@musicplatform.local', 'listener'),
+    (55, 'obito', 'obito@musicplatform.local', 'listener'),
+    (56, 'hoangdung', 'hoangdung@musicplatform.local', 'listener'),
+    (57, 'rptmck', 'rptmck@musicplatform.local', 'listener'),
+    (58, 'ladygaga', 'ladygaga@musicplatform.local', 'listener'),
+    (59, 'binz', 'binz@musicplatform.local', 'listener'),
+    (60, 'lowg', 'lowg@musicplatform.local', 'listener'),
+    (61, 'pierredemaere', 'pierredemaere@musicplatform.local', 'listener'),
+    (62, 'playboicarti', 'playboicarti@musicplatform.local', 'listener'),
+    (63, '2pillz', '2pillz@musicplatform.local', 'listener'),
+    (64, 'traitimtrongvang', 'traitimtrongvang@musicplatform.local', 'listener'),
+    (65, 'phucdu', 'phucdu@musicplatform.local', 'listener'),
+    (66, '2pillz2', '2pillz2@musicplatform.local', 'listener'),
+    (67, 'taylorswift', 'taylorswift@musicplatform.local', 'listener'),
+    (68, 'shakira', 'shakira@musicplatform.local', 'listener'),
+    (69, 'beele', 'beele@musicplatform.local', 'listener'),
+    (70, 'wean', 'wean@musicplatform.local', 'listener'),
+    (71, 'andiez', 'andiez@musicplatform.local', 'listener'),
+    (72, 'hustlangrobber', 'hustlangrobber@musicplatform.local', 'listener'),
+    (73, 'trungtran', 'trungtran@musicplatform.local', 'listener'),
+    (74, 'tyga', 'tyga@musicplatform.local', 'listener'),
+    (75, 'martingarrix', 'martingarrix@musicplatform.local', 'listener'),
+    (76, 'zayn', 'zayn@musicplatform.local', 'listener'),
+    (77, 'markronson', 'markronson@musicplatform.local', 'listener')
+) AS v(user_id, username, email, role)
+CROSS JOIN (SELECT crypt('password123', gen_salt('bf', 10)) AS hash) AS pw;
 
 -- Đẩy sequence qua các id đã chèn tay
 SELECT setval(pg_get_serial_sequence('app_user', 'user_id'), (SELECT max(user_id) FROM app_user));

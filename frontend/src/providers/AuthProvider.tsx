@@ -1,10 +1,10 @@
 "use client";
-// [SHARED] Stub for S1-TA-01 so <Providers> compiles before S1-HA-04.
-// Hoàng Anh will replace this file entirely in S1-HA-04.
-import { createContext, type ReactNode } from "react";
+// Owner: [Hoàng Anh]. useAuth() tự hoạt động không cần Provider; component này chỉ
+// kích hoạt việc tải /api/users/me ngay khi app mở. Gắn trong providers/index.tsx (S1-TA-01).
 
-export const AuthContext = createContext<unknown>(null);
+import { useAuth } from "@/hooks/useAuth";
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  return <AuthContext.Provider value={null}>{children}</AuthContext.Provider>;
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  useAuth();
+  return <>{children}</>;
 }

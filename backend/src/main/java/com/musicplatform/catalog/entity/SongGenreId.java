@@ -1,0 +1,15 @@
+package com.musicplatform.catalog.entity;
+
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+
+@NoArgsConstructor
+@AllArgsConstructor
+@EqualsAndHashCode
+public class SongGenreId implements Serializable {
+    private Integer songId;
+    private Integer genreId;
+}
