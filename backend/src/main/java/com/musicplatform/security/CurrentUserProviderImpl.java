@@ -38,6 +38,15 @@ class CurrentUserProviderImpl implements CurrentUserProvider {
     }
 
     @Override
+    public int requireArtist() {
+        CurrentUser user = require();
+        if (!artistStatus.isArtist(user.id())) {
+            throw new ApiException(ErrorCode.NOT_AN_ARTIST);
+        }
+        return user.id();
+    }
+
+    @Override
     public void requireAdmin() {
         if (!require().isAdmin()) {
             throw new ApiException(ErrorCode.FORBIDDEN);
