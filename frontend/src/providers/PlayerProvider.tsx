@@ -176,7 +176,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.src = "";
       audioRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
