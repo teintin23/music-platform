@@ -3,6 +3,8 @@
 Owner: **[Tuấn Anh]** · package `com.musicplatform.stats` · Spec 2.8, 4.7, 4.8, 4.9 · Rules 13, 19, 20, 22, 25, 26, 27
 Đọc dữ liệu bằng native SQL (ngoại lệ đã thống nhất ở AGENTS.md §4), không ghi bảng của module khác.
 
+## Types
+
 ```ts
 type StatsPeriod = "last_7_days" | "last_30_days" | "current_month" | "all_time";
 interface PlayHistoryItem { playId: number; startedTime: string; secondListened: number; isStream: boolean; song: SongSummary }
