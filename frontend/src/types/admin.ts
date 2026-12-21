@@ -47,19 +47,3 @@ export interface UpdateArtistAdminRequest {
 export interface GenreRequest {
   name: string;
 }
-
-/**
- * GET /api/admin/stats/overview?from&to — theo API thật của stats (Tuấn Anh, #24).
- * docs/api/stats.md còn ghi dạng cũ { totalSongs, totalUsers, totalArtists, streamsToday }.
- */
-export interface AdminPlatformOverview {
-  period: { from: string; to: string };
-  totalUsers: number;
-  totalSongs: number;
-  /** trong khoảng from–to */
-  totalPlays: number;
-  /** play >= 15 giây trong khoảng from–to (Rule 13) */
-  totalStreams: number;
-  /** số người nghe khác nhau trong khoảng from–to */
-  dailyActiveUsers: number;
-}

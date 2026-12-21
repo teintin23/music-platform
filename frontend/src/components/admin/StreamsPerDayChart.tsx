@@ -8,7 +8,7 @@ import { lastDays } from "@/components/admin/dateRange";
 import { Tabs } from "@/components/ui/Tabs";
 import { useCatalogQuery } from "@/hooks/useCatalogQuery";
 import { cn } from "@/lib/cn";
-import { adminService } from "@/services/admin.service";
+import { statsService } from "@/services/stats.service";
 import type { DayBucket } from "@/types/stats";
 
 type Range = "7" | "30" | "60";
@@ -33,7 +33,7 @@ export function StreamsPerDayChart() {
   // Tính ngày trong fetcher (chạy ở trình duyệt): Next 16 không cho new Date() lúc prerender.
   const query = useCatalogQuery(`admin:streams:${range}`, () => {
     const { from, to } = lastDays(Number(range));
-    return adminService.streamsPerDay(from, to);
+    return statsService.adminStreamsPerDay(from, to);
   });
   const days = query.data;
 
