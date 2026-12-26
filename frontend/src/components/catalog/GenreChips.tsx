@@ -17,7 +17,7 @@ export function GenreChips() {
           <div className="flex flex-wrap gap-2">
             {genres.map((g) => (
               <Pill key={g.id} href={`/genres/${g.id}`}>
-                {g.name}<span className="ml-1.5 text-ink-muted tabular-nums">{g.songCount}</span>
+                {g.name}<span className="ml-1.5 text-ink-soft tabular-nums">{g.songCount}</span>
               </Pill>
             ))}
           </div>
