@@ -1,6 +1,6 @@
 # ADR 0005 — Kiểm duyệt bằng soft delete (`removed_by`, `removed_time`)
 
-- **Trạng thái:** Accepted (Sprint 0, 13/12/2026; ghi thành văn bản 16/12/2026)
+- **Trạng thái:** Accepted (Sprint 0, 13/12/2026; ghi thành văn bản 16/12/2026) · phần `removed_time` Superseded by [0006](0006-play-relationship-and-removed-by-only.md)
 - **Liên quan:** FR-MOD-03, 04 · NFR-DAT-03 · Rule 28 · task S2-L-04, S2-HA-03 · `docs/api/admin.md`
 
 ## Bối cảnh

@@ -169,7 +169,7 @@ Thư mục `services/`, `types/`, `hooks/`, `providers/` dùng chung nhưng **ow
 - Ngoại lệ đã thống nhất: `chart` và `stats` [Tuấn Anh] được **đọc** mọi bảng bằng native SQL (thống kê), tuyệt đối không ghi vào bảng của module khác.
 - Người dùng hiện tại: inject `CurrentUserProvider` từ `security` [Hoàng Anh], không tự parse JWT.
 - Lỗi: ném `ApiException(ErrorCode.X)` từ `common.exception`; không tự viết `@ControllerAdvice` riêng.
-- Soft delete: “gỡ” = set `removed_by` + `removed_time` (Rule 28). Query cho listener luôn lọc `removed_time IS NULL`.
+- Soft delete: “gỡ” = set `removed_by` (Rule 28, ADR 0006). Query cho listener luôn lọc `removed_by IS NULL`.
 
 ### Quy ước URL (mỗi owner một prefix → SecurityConfig ít khi phải sửa)
 

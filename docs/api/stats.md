@@ -7,7 +7,7 @@ Owner: **[Tuấn Anh]** · package `com.musicplatform.stats` · Spec 2.8, 4.7, 4
 
 ```ts
 type StatsPeriod = "last_7_days" | "last_30_days" | "current_month" | "all_time";
-interface PlayHistoryItem { playId: number; startedTime: string; secondListened: number; isStream: boolean; song: SongSummary }
+interface PlayHistoryItem { startedTime: string; secondListened: number; isStream: boolean; song: SongSummary }
 interface RankedSong   { song: SongSummary; streams: number }
 interface RankedArtist { artist: ArtistSummary; streams: number }
 interface RankedGenre  { genre: GenreDto; streams: number }
