@@ -67,7 +67,6 @@ public class ListenerStatsService {
                 int secondListened = ((Number) r.get("second_listened")).intValue();
                 LocalDateTime startedTime = toLocalDateTime(r.get("started_time"));
                 return new PlayHistoryItem(
-                    ((Number) r.get("play_id")).longValue(),
                     startedTime.format(ISO),
                     secondListened,
                     secondListened >= 15,

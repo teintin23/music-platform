@@ -11,7 +11,6 @@ SELECT setseed(0.42);
 
 -- Clear existing plays and charts
 DELETE FROM play;
-ALTER SEQUENCE play_play_id_seq RESTART WITH 1;
 
 TRUNCATE TABLE
     chart_listener,
@@ -29,7 +28,7 @@ available_songs AS (
         ROW_NUMBER() OVER (ORDER BY song_id) AS rn,
         COUNT(*) OVER () AS total
     FROM song
-    WHERE removed_time IS NULL
+    WHERE removed_by IS NULL
 ),
 song_weights AS (
     SELECT
@@ -101,7 +100,8 @@ SELECT
     END AS second_listened
 FROM with_users w
 WHERE w.user_id IS NOT NULL
-  AND w.song_id IS NOT NULL;
+  AND w.song_id IS NOT NULL
+ON CONFLICT (user_id, song_id, started_time) DO NOTHING;
 
 COMMIT;
 

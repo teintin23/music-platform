@@ -226,7 +226,7 @@ public class StudioService {
     private Set<Integer> requireFeatured(int mainArtistId, Collection<Integer> artistIds) {
         Set<Integer> ids = distinct(artistIds);
         ids.remove(mainArtistId);
-        if (!ids.isEmpty() && artists.findByIdInAndRemovedTimeIsNull(ids).size() != ids.size()) {
+        if (!ids.isEmpty() && artists.findByIdInAndRemovedByIsNull(ids).size() != ids.size()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "featuredArtistIds: unknown artist");
         }
         return ids;

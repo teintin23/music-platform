@@ -73,7 +73,7 @@ public class CatalogBrowseService {
     }
 
     public ArtistDetail artist(int artistId) {
-        Artist artist = artists.findByIdAndRemovedTimeIsNull(artistId)
+        Artist artist = artists.findByIdAndRemovedByIsNull(artistId)
                 .orElseThrow(() -> notFound("Artist", artistId));
         ArtistSummary summary = mapper.toSummary(artist);
         FollowQueryApi followApi = follows.getIfAvailable();

@@ -26,7 +26,7 @@ public class ArtistStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             """;
         Long count = jdbc.queryForObject(sql, Long.class, artistId, from, to);
         return count == null ? 0 : count;
@@ -42,7 +42,7 @@ public class ArtistStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= NOW() - INTERVAL '30 days'
               AND p.started_time < NOW()
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             """;
         Long count = jdbc.queryForObject(sql, Long.class, artistId);
         return count == null ? 0 : count;
@@ -101,12 +101,12 @@ public class ArtistStatsRepository {
             WITH CurrentStats AS (
                 SELECT sa.song_id, COUNT(*) as streams FROM play p JOIN song_artist sa ON p.song_id = sa.song_id
                 JOIN song s ON p.song_id = s.song_id
-                WHERE sa.artist_id = ? AND p.second_listened >= 15 AND p.started_time >= ? AND p.started_time < ? AND s.removed_time IS NULL GROUP BY sa.song_id
+                WHERE sa.artist_id = ? AND p.second_listened >= 15 AND p.started_time >= ? AND p.started_time < ? AND s.removed_by IS NULL GROUP BY sa.song_id
             ),
             PreviousStats AS (
                 SELECT sa.song_id, COUNT(*) as prev_streams FROM play p JOIN song_artist sa ON p.song_id = sa.song_id
                 JOIN song s ON p.song_id = s.song_id
-                WHERE sa.artist_id = ? AND p.second_listened >= 15 AND p.started_time >= ? AND p.started_time < ? AND s.removed_time IS NULL GROUP BY sa.song_id
+                WHERE sa.artist_id = ? AND p.second_listened >= 15 AND p.started_time >= ? AND p.started_time < ? AND s.removed_by IS NULL GROUP BY sa.song_id
             ),
             AllRelevantSongs AS (SELECT DISTINCT song_id FROM CurrentStats UNION SELECT DISTINCT song_id FROM PreviousStats),
             Ranked AS (
@@ -131,7 +131,7 @@ public class ArtistStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY CAST(EXTRACT(HOUR FROM p.started_time AT TIME ZONE 'Asia/Ho_Chi_Minh') AS INTEGER)
             ORDER BY hour ASC
             """;

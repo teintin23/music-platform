@@ -123,7 +123,6 @@ public class AdminStatsService {
                 int secondListened = ((Number) row.get("second_listened")).intValue();
                 
                 return new RecentPlay(
-                    ((Number) row.get("play_id")).longValue(),
                     row.get("started_time").toString(),
                     secondListened,
                     secondListened >= 15,
@@ -153,7 +152,7 @@ public class AdminStatsService {
             .map(row -> {
                 int artistId = ((Number) row.get("artist_id")).intValue();
                 ArtistSummary artist = artists.get(artistId);
-                // Fallback nếu artist bị xóa nhưng vẫn còn trong query (hiếm khi xảy ra nhờ WHERE removed_time IS NULL)
+                // Fallback nếu artist bị xóa nhưng vẫn còn trong query (hiếm khi xảy ra nhờ WHERE removed_by IS NULL)
                 if (artist == null) {
                     artist = new ArtistSummary(artistId, "Unknown", null);
                 }

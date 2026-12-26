@@ -20,7 +20,7 @@ public class ArtistStatusLookup {
     }
 
     public boolean isArtist(int userId) {
-        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM artist WHERE artist_id = ? AND removed_time IS NULL)")
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM artist WHERE artist_id = ? AND removed_by IS NULL)")
                 .param(userId)
                 .query(Boolean.class)
                 .single();

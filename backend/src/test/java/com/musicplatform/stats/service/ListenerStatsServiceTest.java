@@ -41,8 +41,8 @@ class ListenerStatsServiceTest {
 
         when(statsRepo.countHistory(userId, from, to)).thenReturn(2L);
         when(statsRepo.findHistory(userId, from, to, 0, 20)).thenReturn(List.of(
-            Map.of("play_id", 1L, "song_id", 10, "second_listened", 14, "started_time", LocalDateTime.of(2026, 12, 15, 10, 0)),
-            Map.of("play_id", 2L, "song_id", 11, "second_listened", 20, "started_time", LocalDateTime.of(2026, 12, 16, 11, 0))
+            Map.of("song_id", 10, "second_listened", 14, "started_time", LocalDateTime.of(2026, 12, 15, 10, 0)),
+            Map.of("song_id", 11, "second_listened", 20, "started_time", LocalDateTime.of(2026, 12, 16, 11, 0))
         ));
 
         SongSummary song1 = mockSong(10, "Song A");

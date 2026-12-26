@@ -108,7 +108,7 @@ class AdminStatsServiceTest {
     @Test
     void getRecentPlays_includesUserInfo() {
         when(statsRepo.getRecentPlays(50)).thenReturn(List.of(
-            Map.of("play_id", 1L, "user_id", 10, "song_id", 100, "started_time", "2026-12-20T10:00:00", "second_listened", 20)
+            Map.of("user_id", 10, "song_id", 100, "started_time", "2026-12-20T10:00:00", "second_listened", 20)
         ));
 
         SongSummary mockSong = new SongSummary(100, "Song", 30, null, "http://test.mp3", null, List.of(), LocalDateTime.now());

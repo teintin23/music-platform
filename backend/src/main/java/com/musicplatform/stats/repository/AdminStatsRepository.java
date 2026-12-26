@@ -26,7 +26,7 @@ public class AdminStatsRepository {
 
     public long countTotalSongs() {
         Long count = jdbc.queryForObject(
-            "SELECT COUNT(*) FROM song WHERE removed_time IS NULL", Long.class);
+            "SELECT COUNT(*) FROM song WHERE removed_by IS NULL", Long.class);
         return count == null ? 0 : count;
     }
 
@@ -78,7 +78,7 @@ public class AdminStatsRepository {
             WHERE p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY p.song_id
             ORDER BY streams DESC
             LIMIT ?
@@ -88,7 +88,7 @@ public class AdminStatsRepository {
 
     public List<Map<String, Object>> getRecentPlays(int limit) {
         String sql = """
-            SELECT p.play_id, p.user_id, p.song_id, p.started_time, p.second_listened
+            SELECT p.user_id, p.song_id, p.started_time, p.second_listened
             FROM play p
             ORDER BY p.started_time DESC
             LIMIT ?
@@ -112,7 +112,7 @@ public class AdminStatsRepository {
 
     public long countTotalArtists() {
         Long count = jdbc.queryForObject(
-            "SELECT COUNT(*) FROM artist WHERE removed_time IS NULL", Long.class);
+            "SELECT COUNT(*) FROM artist WHERE removed_by IS NULL", Long.class);
         return count == null ? 0 : count;
     }
 
@@ -125,7 +125,7 @@ public class AdminStatsRepository {
                 COALESCE(SUM(CASE WHEN f.followed_time >= NOW() - INTERVAL '30 days' THEN 1 ELSE 0 END), 0) AS new_followers_30d
             FROM artist a
             LEFT JOIN follow f ON a.artist_id = f.artist_id
-            WHERE a.removed_time IS NULL
+            WHERE a.removed_by IS NULL
             GROUP BY a.artist_id
             ORDER BY follower_count DESC
             LIMIT ? OFFSET ?

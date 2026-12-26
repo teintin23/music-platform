@@ -14,7 +14,7 @@ public interface SongArtistRepository extends JpaRepository<SongArtist, SongArti
     /** Main đứng đầu (Rule 9). Bỏ featured artist đã bị gỡ (Rule 28); main luôn giữ vì admin cần thấy. */
     @Query("""
             select c from SongArtist c join fetch c.artist a
-            where c.songId in :songIds and (c.creditRole = 'main' or a.removedTime is null)
+            where c.songId in :songIds and (c.creditRole = 'main' or a.removedBy is null)
             order by c.songId, case when c.creditRole = 'main' then 0 else 1 end, a.name, a.id
             """)
     List<SongArtist> findCredits(Collection<Integer> songIds);

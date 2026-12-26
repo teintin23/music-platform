@@ -42,7 +42,7 @@ export function HistoryTable({ items }: { items: PlayHistoryItem[] }) {
         <tbody>
           {items.map((item) => (
             <tr
-              key={item.playId}
+              key={`${item.song.id}-${item.startedTime}`}
               className="border-b border-zinc-900 cursor-pointer hover:bg-zinc-900/60"
               onClick={() => play(item.song)}
             >
