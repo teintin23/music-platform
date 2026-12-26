@@ -330,7 +330,8 @@ PRIMARY KEY (user_id, artist_id)
 
 | Khi xoá | Thì | Vì sao |
 |---|---|---|
-| Một user | Xoá theo: artist, follow, liked_song, playlist (→ playlist_song), play, chart_listener | Dữ liệu cá nhân của người đó không còn nghĩa |
+| Một user | Xoá theo: artist, follow, liked_song, playlist (→ playlist_song), play, chart_listener. **Nhưng bị chặn** nếu người đó là artist đã có album, bài hoặc vị trí trên chart artist (`album.artist_id`, `song_artist.artist_id`, `chart_artist.artist_id` không ghi `ON DELETE` → mặc định chặn) | Dữ liệu cá nhân thì xoá theo; còn bài và album là catalogue chung, có lượt nghe và chart, không được mất theo |
+| Một album | **Bị chặn** nếu còn bài trong album (`song.album_id` không ghi `ON DELETE`) | Muốn bỏ album thì gỡ (`removed_by`) |
 | Một song | Xoá theo: song_artist, song_genre, liked_song, playlist_song. **Không cho xoá** nếu còn play, chart_song tham chiếu | Lịch sử nghe và chart phải giữ nguyên. Thực tế bài **không bao giờ bị xoá**, chỉ bị gỡ (soft delete) |
 | Một genre | **Bị chặn** nếu còn bài dùng (`RESTRICT`) | Rule 11 |
 | Một playlist | Xoá theo: playlist_song | |
@@ -708,7 +709,7 @@ WHERE sa.artist_id = :a AND p.second_listened >= 15
 > Khoá ngoại `song_genre.genre_id … ON DELETE RESTRICT`: còn dòng song_genre trỏ tới thì DELETE genre bị từ chối. Ứng dụng kiểm tra trước để trả lỗi 409 dễ hiểu.
 
 **21. Xoá một user thì sao?**
-> Khoá ngoại `ON DELETE CASCADE` xoá theo hồ sơ artist, follow, bài đã thích, playlist, lượt nghe, vị trí trên chart listener của người đó.
+> Khoá ngoại `ON DELETE CASCADE` xoá theo hồ sơ artist, follow, bài đã thích, playlist, lượt nghe, vị trí trên chart listener của người đó. Riêng người đã có album hoặc bài thì DB **chặn** (khoá ngoại từ `album`, `song_artist` không có `CASCADE`), vì bài và album là catalogue chung, còn lượt nghe và chart của người khác. Muốn ẩn họ thì admin gỡ hồ sơ artist (`removed_by`).
 
 **22. Sao không xoá bài mà chỉ "gỡ"?**
 > Lượt nghe, chart cũ, playlist của người khác vẫn tham chiếu tới bài. Xoá thật thì hoặc bị khoá ngoại chặn, hoặc làm sai thống kê cũ. Gỡ = gán `removed_by`, bài ẩn với listener nhưng dữ liệu cũ vẫn đúng, và khôi phục được.
