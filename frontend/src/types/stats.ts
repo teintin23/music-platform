@@ -67,7 +67,6 @@ export interface TopSongAdmin {
 }
 
 export interface RecentPlay {
-  playId: number;
   startedTime: string;
   secondListened: number;
   isStream: boolean;

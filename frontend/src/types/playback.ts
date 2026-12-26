@@ -9,12 +9,10 @@ export interface RecordPlayRequest {
 }
 
 export interface RecordPlayResponse {
-  playId: number;
   isStream: boolean;          // true iff secondListened >= 15 (Rule 13)
 }
 
 export interface PlayHistoryItem {
-  playId: number;
   startedTime: string;
   secondListened: number;
   isStream: boolean;

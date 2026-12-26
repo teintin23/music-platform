@@ -5,7 +5,6 @@ import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.playback.dto.RecordPlayRequest;
 import com.musicplatform.playback.dto.RecordPlayResponse;
-import com.musicplatform.playback.entity.Play;
 import com.musicplatform.playback.repository.PlayRepository;
 import com.musicplatform.security.CurrentUserProvider;
 import lombok.RequiredArgsConstructor;
@@ -45,17 +44,12 @@ public class PlaybackService {
             }
         }
 
-        Play play = new Play();
-        play.setUserId(userId);
-        play.setSongId(request.songId());
-        play.setStartedTime(startedTime);
-        play.setSecondListened(request.secondListened());
-
-        Play saved = playRepository.save(play);
+        // Rule 14: mỗi lần nghe là một dòng; gửi lại đúng lượt nghe cũ thì không ghi thêm
+        playRepository.insertIgnoringDuplicate(userId, request.songId(), startedTime, request.secondListened());
         
         // Rule 13: isStream = true nếu nghe >= 15 giây
         boolean isStream = request.secondListened() >= 15;
 
-        return new RecordPlayResponse(saved.getId(), isStream);
+        return new RecordPlayResponse(isStream);
     }
 }

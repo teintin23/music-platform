@@ -28,8 +28,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +61,7 @@ class CatalogModerationService implements CatalogModerationApi {
         for (int i = 0; i < content.size(); i++) {
             Song song = content.get(i);
             rows.add(new AdminSongRow(summaries.get(i), genresBySong.getOrDefault(song.getId(), List.of()),
-                    song.getRemovedBy(), iso(song.getRemovedTime())));
+                    song.getRemovedBy()));
         }
         return new PageResponse<>(rows, found.getNumber(), found.getSize(), found.getTotalElements(),
                 found.getTotalPages());
@@ -75,8 +73,7 @@ class CatalogModerationService implements CatalogModerationApi {
         return PageResponse.from(
                 albums.findForAdmin(LikePattern.contains(q), includeRemoved(removed), includeActive(removed),
                         CatalogBrowseService.pageable(page, size)),
-                row -> new AdminAlbumRow(mapper.toSummary(row), row.getAlbum().getRemovedBy(),
-                        iso(row.getAlbum().getRemovedTime())));
+                row -> new AdminAlbumRow(mapper.toSummary(row), row.getAlbum().getRemovedBy()));
     }
 
     @Override
@@ -88,7 +85,7 @@ class CatalogModerationService implements CatalogModerationApi {
         return PageResponse.from(found, a -> {
             UserSummary owner = owners.get(a.getId());
             return new AdminArtistRow(mapper.toSummary(a), owner == null ? null : owner.username(),
-                    a.getRemovedBy(), iso(a.getRemovedTime()));
+                    a.getRemovedBy());
         });
     }
 
@@ -227,9 +224,5 @@ class CatalogModerationService implements CatalogModerationApi {
 
     private static boolean includeActive(Boolean removed) {
         return removed == null || !removed;
-    }
-
-    private static String iso(LocalDateTime time) {
-        return time == null ? null : DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(time);
     }
 }

@@ -11,7 +11,7 @@
 - JSON camelCase. Thời gian: ISO-8601 không timezone (`2026-12-14T09:30:00`), giờ Asia/Ho_Chi_Minh. Thời lượng: **giây** (int).
 - Phân trang: query `page` (từ 0), `size` (mặc định 20, tối đa 100) → `PageResponse<T>`.
 - Mã trạng thái: 200 đọc/sửa · 201 tạo mới (trả object) · 204 không body · 400 validate · 401 chưa đăng nhập · 403 sai quyền · 404 không thấy (kể cả item đã bị gỡ khi listener xem) · 409 vi phạm business rule/trùng.
-- Item đã bị admin gỡ (`removed_time IS NOT NULL`): **ẩn hoàn toàn** khỏi mọi API listener/artist (Rule 28), chỉ API `/api/admin/**` thấy.
+- Item đã bị admin gỡ (`removed_by IS NOT NULL`): **ẩn hoàn toàn** khỏi mọi API listener/artist (Rule 28), chỉ API `/api/admin/**` thấy.
 
 ## 2. Kiểu dữ liệu dùng chung
 
@@ -105,9 +105,9 @@ public interface PlaybackQueryApi {
 ```
 
 Admin row records (owner Linh, `catalog/api/dto`):
-`AdminSongRow(SongSummary song, List<GenreDto> genres, Integer removedBy, String removedTime)`,
-`AdminAlbumRow(AlbumSummary album, Integer removedBy, String removedTime)`,
-`AdminArtistRow(ArtistSummary artist, String username, Integer removedBy, String removedTime)`,
+`AdminSongRow(SongSummary song, List<GenreDto> genres, Integer removedBy)`,
+`AdminAlbumRow(AlbumSummary album, Integer removedBy)`,
+`AdminArtistRow(ArtistSummary artist, String username, Integer removedBy)`,
 `GenreAdminRow(int id, String name, long songCount)`.
 
 ## 4. Contract frontend dùng chéo

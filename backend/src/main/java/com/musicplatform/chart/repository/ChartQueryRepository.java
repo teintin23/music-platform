@@ -30,7 +30,7 @@ public class ChartQueryRepository {
             WHERE p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY p.song_id
             ORDER BY
                 total_stream DESC,
@@ -58,8 +58,8 @@ public class ChartQueryRepository {
             WHERE p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
-              AND a.removed_time IS NULL
+              AND s.removed_by IS NULL
+              AND a.removed_by IS NULL
             GROUP BY sa.artist_id
             ORDER BY
                 total_stream DESC,
@@ -84,7 +84,7 @@ public class ChartQueryRepository {
             WHERE p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY p.user_id
             ORDER BY
                 total_stream DESC,

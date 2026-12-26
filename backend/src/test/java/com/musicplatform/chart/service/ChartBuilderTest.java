@@ -17,8 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -142,19 +144,27 @@ class ChartBuilderTest {
         );
     }
 
+    // Khoá play là (user_id, song_id, started_time): một lượt nghe lặp lại cùng user, cùng bài phải có
+    // thời điểm riêng. Chỉ lượt trùng mới bị lệch thêm từng giây; lượt khác giữ đúng thời điểm (test biên).
+    private final Set<String> playKeys = new HashSet<>();
+
     private void create_play(int userId, int songId, int secondListened, LocalDateTime startedTime) {
+        LocalDateTime at = startedTime;
+        while (!playKeys.add(userId + "/" + songId + "/" + at)) {
+            at = at.plusSeconds(1);
+        }
         jdbcTemplate.update(
             "INSERT INTO play (user_id, song_id, started_time, second_listened) VALUES (?, ?, ?, ?)",
             userId,
             songId,
-            startedTime,
+            at,
             secondListened
         );
     }
 
     private void removeSong(int adminId, int songId) {
         jdbcTemplate.update(
-            "UPDATE song SET removed_time = NOW(), removed_by = ? WHERE song_id = ?",
+            "UPDATE song SET removed_by = ? WHERE song_id = ?",
             adminId,
             songId
         );
@@ -162,7 +172,7 @@ class ChartBuilderTest {
 
     private void removeArtist(int adminId, int artistId) {
         jdbcTemplate.update(
-            "UPDATE artist SET removed_time = NOW(), removed_by = ? WHERE artist_id = ?",
+            "UPDATE artist SET removed_by = ? WHERE artist_id = ?",
             adminId,
             artistId
         );

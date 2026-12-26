@@ -26,7 +26,7 @@ public class ListenerStatsRepository {
     public List<Map<String, Object>> findHistory(int userId, LocalDateTime from, LocalDateTime to,
                                                   int page, int size) {
         String sql = """
-            SELECT p.play_id, p.started_time, p.second_listened, p.song_id
+            SELECT p.started_time, p.second_listened, p.song_id
             FROM play p
             WHERE p.user_id = ?
               AND p.started_time >= ?
@@ -75,7 +75,7 @@ public class ListenerStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY p.song_id
             ORDER BY streams DESC
             LIMIT ?
@@ -94,8 +94,8 @@ public class ListenerStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
-              AND a.removed_time IS NULL
+              AND s.removed_by IS NULL
+              AND a.removed_by IS NULL
             GROUP BY sa.artist_id
             ORDER BY streams DESC
             LIMIT ?
@@ -114,7 +114,7 @@ public class ListenerStatsRepository {
               AND p.second_listened >= 15
               AND p.started_time >= ?
               AND p.started_time < ?
-              AND s.removed_time IS NULL
+              AND s.removed_by IS NULL
             GROUP BY sg.genre_id
             ORDER BY streams DESC
             LIMIT ?

@@ -216,7 +216,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Story:** US-12 (phần dữ liệu) · Rules 5, 11, 28
 - **Input:** README §3 (`CatalogModerationApi`), `docs/api/admin.md`, `database/init.sql` (trigger `*_removed_by_is_admin`)
 - **Output:** `catalog/service/CatalogModerationService.java`; test `catalog/**`
-- **AC:** list có `q`, lọc `removed`; remove ghi `removed_by`/`removed_time`, restore xoá cả hai; xoá genre đang dùng → `ApiException(GENRE_IN_USE)`; trùng tên → `GENRE_NAME_TAKEN`; sửa genre của bài với list rỗng → `GENRE_REQUIRED`
+- **AC:** list có `q`, lọc `removed`; remove ghi `removed_by`, restore xoá nó; xoá genre đang dùng → `ApiException(GENRE_IN_USE)`; trùng tên → `GENRE_NAME_TAKEN`; sửa genre của bài với list rỗng → `GENRE_REQUIRED`
 - **Branch:** `linh/feat/catalog-moderation` · **Commit:** `feat(catalog): moderation API for admin (Rules 5, 11, 28)`
 - **Hạn:** T5 17/12 12:00
 
