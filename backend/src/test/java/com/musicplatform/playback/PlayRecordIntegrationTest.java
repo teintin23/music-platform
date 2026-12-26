@@ -1,5 +1,7 @@
 package com.musicplatform.playback;
 
+import com.musicplatform.playback.entity.Play;
+import com.musicplatform.playback.repository.PlayRepository;
 import com.musicplatform.security.JwtService;
 import com.musicplatform.storage.service.FileStorage;
 import org.junit.jupiter.api.DisplayName;
@@ -13,6 +15,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -34,6 +38,7 @@ class PlayRecordIntegrationTest {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
     @Autowired JwtService jwt;
+    @Autowired PlayRepository playRepository;
     @MockitoBean FileStorage storage;
 
     private int insertUser() {
@@ -66,8 +71,12 @@ class PlayRecordIntegrationTest {
     }
 
     private List<Map<String, Object>> plays(int user, int song) {
-        return jdbc.queryForList("select second_listened from play where user_id = ? and song_id = ? "
+        return jdbc.queryForList("select started_time, second_listened from play where user_id = ? and song_id = ? "
                 + "order by started_time", user, song);
+    }
+
+    private static LocalDateTime startedTime(Map<String, Object> row) {
+        return ((Timestamp) row.get("started_time")).toLocalDateTime();
     }
 
     @Test
@@ -82,6 +91,32 @@ class PlayRecordIntegrationTest {
         List<Map<String, Object>> rows = plays(user, song);
         assertThat(rows).hasSize(2);
         assertThat(rows.get(1).get("second_listened")).isEqualTo(10);
+    }
+
+    @Test
+    @DisplayName("started_time lưu đúng giờ client gửi (giờ Việt Nam), không lệch theo múi giờ")
+    void startedTime_isStoredAsSent() throws Exception {
+        int user = insertUser();
+        int song = insertSong();
+
+        record(user, song, "2026-12-14T10:00:00", 20);
+
+        assertThat(startedTime(plays(user, song).getFirst())).isEqualTo(LocalDateTime.of(2026, 12, 14, 10, 0));
+    }
+
+    @Test
+    @DisplayName("Ghi LocalDateTime qua entity JPA (library, chart, user dùng đường này) cũng giữ nguyên giờ")
+    void entityWrite_keepsWallClockTime() {
+        int user = insertUser();
+        int song = insertSong();
+        Play play = new Play();
+        play.setUserId(user);
+        play.setSongId(song);
+        play.setStartedTime(LocalDateTime.of(2026, 12, 14, 23, 30));
+        play.setSecondListened(20);
+        playRepository.saveAndFlush(play);
+
+        assertThat(startedTime(plays(user, song).getFirst())).isEqualTo(LocalDateTime.of(2026, 12, 14, 23, 30));
     }
 
     @Test
