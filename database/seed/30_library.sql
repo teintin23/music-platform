@@ -19,7 +19,7 @@ SELECT u.user_id, a.artist_id,
        now() - make_interval(days => (u.user_id * 17 + a.artist_id * 29) % 60,
                              hours => (u.user_id + a.artist_id) % 24)
 FROM app_user u
-JOIN artist a ON a.artist_id <> u.user_id AND a.removed_time IS NULL
+JOIN artist a ON a.artist_id <> u.user_id AND a.removed_by IS NULL
 WHERE u.role = 'listener'
   AND (u.user_id * 7 + a.artist_id * 3) % 11 = 0
 ON CONFLICT (user_id, artist_id) DO NOTHING;
@@ -32,7 +32,7 @@ SELECT u.user_id, s.song_id,
        now() - make_interval(days => (u.user_id * 13 + s.song_id * 7) % 45,
                              hours => (u.user_id + s.song_id) % 24)
 FROM app_user u
-JOIN song s ON s.removed_time IS NULL
+JOIN song s ON s.removed_by IS NULL
 WHERE u.role = 'listener'
   AND CASE WHEN u.user_id IN (2, 3, 4) THEN (u.user_id * 5 + s.song_id) % 6 = 0
            ELSE (u.user_id * 37 + s.song_id * 11) % 19 = 0 END;
@@ -74,7 +74,7 @@ candidates AS (
            sp.size
     FROM created c
     JOIN seed_playlist sp ON sp.user_id = c.user_id AND sp.name = c.name
-    JOIN song s ON s.removed_time IS NULL
+    JOIN song s ON s.removed_by IS NULL
     WHERE EXISTS (SELECT 1 FROM song_genre sg JOIN genre g ON g.genre_id = sg.genre_id
                   WHERE sg.song_id = s.song_id AND g.genre_name = ANY (sp.genres))
 )

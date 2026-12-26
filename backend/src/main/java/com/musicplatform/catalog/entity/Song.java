@@ -54,8 +54,4 @@ public class Song {
 
     @Column(name = "removed_by")
     private Integer removedBy;
-
-    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
-    @Column(name = "removed_time")
-    private LocalDateTime removedTime;
 }

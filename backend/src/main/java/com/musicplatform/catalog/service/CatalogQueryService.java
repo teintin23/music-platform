@@ -28,7 +28,7 @@ class CatalogQueryService implements CatalogQueryApi {
 
     @Override
     public boolean isArtist(int userId) {
-        return artists.existsByIdAndRemovedTimeIsNull(userId);
+        return artists.existsByIdAndRemovedByIsNull(userId);
     }
 
     @Override
@@ -55,7 +55,7 @@ class CatalogQueryService implements CatalogQueryApi {
         if (artistIds == null || artistIds.isEmpty()) {
             return Map.of();
         }
-        return artists.findByIdInAndRemovedTimeIsNull(artistIds).stream()
+        return artists.findByIdInAndRemovedByIsNull(artistIds).stream()
                 .map(mapper::toSummary)
                 .collect(toMap(ArtistSummary::id, Function.identity()));
     }

@@ -20,7 +20,7 @@
 - `database/init.sql` là nguồn duy nhất của schema; `spring.jpa.hibernate.ddl-auto: validate`. Docker Compose chạy `init.sql` rồi `seed.sql` khi tạo volume.
 - Rule cấu trúc được DB chặn:
   - Unique: username, email (Rule 2), tên genre (Rule 11); khoá chính `playlist_song(playlist_id, song_id)` (Rule 16); `artist.artist_id` vừa là PK vừa là FK tới `app_user` (Rule 4).
-  - Trigger: `artist_owner_is_listener`, `app_user_admin_has_no_artist` (Rule 1); `*_removed_by_is_admin` + `CHECK ((removed_by IS NULL) = (removed_time IS NULL))` (Rule 28); `play_within_duration`; `chart_*_type`.
+  - Trigger: `artist_owner_is_listener`, `app_user_admin_has_no_artist` (Rule 1); `*_removed_by_is_admin` (Rule 28); `play_within_duration`; `chart_*_type`.
   - Trigger deferred (`DEFERRABLE INITIALLY DEFERRED`) kiểm lúc commit: mỗi bài có ≥ 1 genre và đúng 1 main artist (Rule 5, 8, 9) — cho phép insert `song`, `song_artist`, `song_genre` trong cùng transaction.
   - `ON DELETE RESTRICT` từ `song_genre` tới `genre` (Rule 11).
 - Service vẫn kiểm tra trước và ném `ApiException(ErrorCode.X)` để client nhận mã lỗi rõ ràng (409, 400) thay vì 500 từ lỗi DB.

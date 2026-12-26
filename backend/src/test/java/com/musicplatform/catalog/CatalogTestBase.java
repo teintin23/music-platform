@@ -85,7 +85,7 @@ public abstract class CatalogTestBase {
     }
 
     protected void remove(String table, int id) {
-        jdbc.update("update " + table + " set removed_by = ?, removed_time = now() where " + table + "_id = ?",
+        jdbc.update("update " + table + " set removed_by = ? where " + table + "_id = ?",
                 admin(), id);
         em.clear();
     }

@@ -17,10 +17,10 @@ public interface SongRepository extends JpaRepository<Song, Integer> {
 
     /** Rule 28: bài, album chứa bài và main artist đều chưa bị gỡ. Cần alias s (Song) và al (album, left join). */
     String VISIBLE = """
-             s.removedTime is null
-             and (al.id is null or al.removedTime is null)
+             s.removedBy is null
+             and (al.id is null or al.removedBy is null)
              and exists (select 1 from SongArtist m
-                         where m.songId = s.id and m.creditRole = 'main' and m.artist.removedTime is null)
+                         where m.songId = s.id and m.creditRole = 'main' and m.artist.removedBy is null)
             """;
 
     @Query(value = "select s from Song s left join fetch s.album al where" + VISIBLE
@@ -77,11 +77,11 @@ public interface SongRepository extends JpaRepository<Song, Integer> {
     Page<Song> findForAdmin(String contains, boolean withRemoved, boolean withActive, Pageable pageable);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "update song set removed_by = :adminId, removed_time = now() "
-            + "where song_id = :id and removed_time is null", nativeQuery = true)
+    @Query(value = "update song set removed_by = :adminId "
+            + "where song_id = :id and removed_by is null", nativeQuery = true)
     void remove(int id, int adminId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update Song s set s.removedBy = null, s.removedTime = null where s.id = :id")
+    @Query("update Song s set s.removedBy = null where s.id = :id")
     void restore(int id);
 }

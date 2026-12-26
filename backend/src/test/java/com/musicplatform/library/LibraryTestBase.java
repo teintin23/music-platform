@@ -61,11 +61,11 @@ abstract class LibraryTestBase {
 
     /** Rule 28: admin gỡ. */
     protected void removeSong(int songId) {
-        jdbc.update("update song set removed_by = 1, removed_time = now() where song_id = ?", songId);
+        jdbc.update("update song set removed_by = 1 where song_id = ?", songId);
     }
 
     protected void removeArtist(int artistId) {
-        jdbc.update("update artist set removed_by = 1, removed_time = now() where artist_id = ?", artistId);
+        jdbc.update("update artist set removed_by = 1 where artist_id = ?", artistId);
     }
 
     protected int playlist(int owner, boolean isPublic) {

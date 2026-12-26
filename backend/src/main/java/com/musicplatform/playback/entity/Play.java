@@ -6,22 +6,22 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.time.LocalDateTime;
 
+/** Một dòng của quan hệ Plays (Listener nghe Song), khoá (user_id, song_id, started_time). */
 @Entity
 @Table(name = "play")
+@IdClass(PlayId.class)
 @Getter @Setter @NoArgsConstructor
 public class Play {
-    
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "play_id")
-    private Long id;
 
+    @Id
     @Column(name = "user_id", nullable = false)
     private Integer userId;
 
+    @Id
     @Column(name = "song_id", nullable = false)
     private Integer songId;
 
+    @Id
     @Column(name = "started_time", nullable = false)
     private LocalDateTime startedTime;
 

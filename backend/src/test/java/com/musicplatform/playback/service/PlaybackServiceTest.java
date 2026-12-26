@@ -4,7 +4,6 @@ import com.musicplatform.catalog.api.CatalogQueryApi;
 import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.playback.dto.RecordPlayRequest;
-import com.musicplatform.playback.entity.Play;
 import com.musicplatform.playback.repository.PlayRepository;
 import com.musicplatform.security.CurrentUser;
 import com.musicplatform.security.CurrentUserProvider;
@@ -14,10 +13,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,28 +32,18 @@ class PlaybackServiceTest {
     void recordPlay_rule13_secondListened15_returnsIsStreamTrue() {
         when(currentUserProvider.require()).thenReturn(new CurrentUser(1, "test", "listener"));
         when(catalogQueryApi.findDurationSec(1)).thenReturn(Optional.of(30));
-        when(playRepository.save(any(Play.class))).thenAnswer(invocation -> {
-            Play p = invocation.getArgument(0);
-            p.setId(100L);
-            return p;
-        });
 
         RecordPlayRequest req = new RecordPlayRequest(1, "2026-12-14T10:00:00", 15);
         var res = playbackService.recordPlay(req);
 
         assertTrue(res.isStream(), "Rule 13: 15s phải được tính là stream");
-        assertEquals(100L, res.playId());
+        verify(playRepository).insertIgnoringDuplicate(1, 1, LocalDateTime.of(2026, 12, 14, 10, 0), 15);
     }
 
     @Test
     void recordPlay_rule13_secondListened14_returnsIsStreamFalse() {
         when(currentUserProvider.require()).thenReturn(new CurrentUser(1, "test", "listener"));
         when(catalogQueryApi.findDurationSec(1)).thenReturn(Optional.of(30));
-        when(playRepository.save(any(Play.class))).thenAnswer(invocation -> {
-            Play p = invocation.getArgument(0);
-            p.setId(101L);
-            return p;
-        });
 
         RecordPlayRequest req = new RecordPlayRequest(1, "2026-12-14T10:00:00", 14);
         var res = playbackService.recordPlay(req);
@@ -86,16 +75,13 @@ class PlaybackServiceTest {
     void recordPlay_rule14_multiplePlays_allowed() {
         when(currentUserProvider.require()).thenReturn(new CurrentUser(1, "test", "listener"));
         when(catalogQueryApi.findDurationSec(1)).thenReturn(Optional.of(30));
-        when(playRepository.save(any(Play.class))).thenAnswer(invocation -> {
-            Play p = invocation.getArgument(0);
-            p.setId(999L);
-            return p;
-        });
 
         // Gọi 2 lần liên tiếp cho cùng 1 bài hát
         playbackService.recordPlay(new RecordPlayRequest(1, "2026-12-14T10:00:00", 20));
         playbackService.recordPlay(new RecordPlayRequest(1, "2026-12-14T10:05:00", 25));
 
-        verify(playRepository, times(2)).save(any(Play.class)); // Rule 14: Mỗi lần nghe tạo 1 record
+        // Rule 14: mỗi lần nghe tạo một dòng, phân biệt bằng started_time
+        verify(playRepository).insertIgnoringDuplicate(1, 1, LocalDateTime.of(2026, 12, 14, 10, 0), 20);
+        verify(playRepository).insertIgnoringDuplicate(1, 1, LocalDateTime.of(2026, 12, 14, 10, 5), 25);
     }
 }

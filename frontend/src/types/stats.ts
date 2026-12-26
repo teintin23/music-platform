@@ -1,5 +1,4 @@
 // Owner: Tuan Anh · Contract: docs/api/stats.md
-// [DEPENDENCY]: Cần import từ @/types/catalog và @/types/user
 import type { ArtistSummary, GenreDto, SongSummary } from "@/types/catalog";
 import type { UserSummary } from "@/types/user";
 import type { PlayHistoryItem } from "@/types/playback";
@@ -52,11 +51,27 @@ export interface AdminOverview {
 }
 
 export interface DayBucket { date: string; streams: number; }
+
 export interface ArtistFollowerStat {
   artist: ArtistSummary;
   followerCount: number;
   newFollowers7d: number;
   newFollowers30d: number;
+}
+
+export interface TopSongAdmin {
+  song: SongSummary;
+  streams: number;
+  listeners: number;
+  totalListeningSec: number;
+}
+
+export interface RecentPlay {
+  startedTime: string;
+  secondListened: number;
+  isStream: boolean;
+  song: SongSummary;
+  user: UserSummary;
 }
 
 export type { PlayHistoryItem };
