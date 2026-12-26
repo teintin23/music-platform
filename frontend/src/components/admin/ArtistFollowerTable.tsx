@@ -101,7 +101,7 @@ function FollowersDialog({ artist, onClose }: { artist: ArtistSummary; onClose: 
                   <span className="flex items-center gap-3 text-sm text-ink">
                     <Avatar name={f.user.username} size="sm" /> {f.user.username}
                   </span>
-                  <span className="text-xs text-ink-muted tabular-nums">{new Date(f.followedTime).toLocaleDateString("vi-VN")}</span>
+                  <span className="text-xs text-ink-muted tabular-nums">{followedDate(f.followedTime)}</span>
                 </li>
               ))}
             </ul>
@@ -111,4 +111,9 @@ function FollowersDialog({ artist, onClose }: { artist: ArtistSummary; onClose: 
       </QueryView>
     </Modal>
   );
+}
+
+/** Backend trả "YYYY-MM-DD HH:mm:ss.ffffff" (chưa đúng ISO); đưa về ISO để mọi trình duyệt đều đọc được. */
+function followedDate(value: string) {
+  return new Date(value.replace(" ", "T").slice(0, 23)).toLocaleDateString("vi-VN");
 }
