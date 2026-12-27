@@ -319,6 +319,24 @@ CREATE CONSTRAINT TRIGGER song_complete_on_song_genre
     AFTER UPDATE OR DELETE ON song_genre DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_song_complete();
 
+-- A song can only be placed in an album owned by its main artist (Rule 7).
+-- Deferred: song is inserted before song_artist, so the main artist is known only at COMMIT.
+CREATE FUNCTION trg_song_album_owner() RETURNS trigger AS $$
+BEGIN
+    IF EXISTS (SELECT 1
+               FROM song s
+               JOIN album al       ON al.album_id = s.album_id
+               JOIN song_artist sa ON sa.song_id = s.song_id AND sa.credit_role = 'main'
+               WHERE s.song_id = NEW.song_id AND sa.artist_id <> al.artist_id) THEN
+        RAISE EXCEPTION 'Song % must be in an album owned by its main artist', NEW.song_id;
+    END IF;
+    RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER song_album_owner
+    AFTER INSERT OR UPDATE OF album_id ON song DEFERRABLE INITIALLY DEFERRED
+    FOR EACH ROW EXECUTE FUNCTION trg_song_album_owner();
+
 
 CREATE OR REPLACE FUNCTION trg_chart_rank_limit() RETURNS trigger AS $$
 BEGIN
