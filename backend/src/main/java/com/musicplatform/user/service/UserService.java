@@ -40,6 +40,7 @@ public class UserService {
             if (users.existsByUsernameIgnoreCaseAndUserIdNot(req.username(), userId)) {
                 throw new ApiException(ErrorCode.USERNAME_TAKEN);          // Rule 2
             }
+            users.updateUsername(userId, req.username());
             user.setUsername(req.username());
         }
         if (req.email() != null) {
@@ -48,6 +49,7 @@ public class UserService {
                 if (users.existsByEmailIgnoreCaseAndUserIdNot(email, userId)) {
                     throw new ApiException(ErrorCode.EMAIL_TAKEN);         // Rule 2
                 }
+                users.updateEmail(userId, email);
                 user.setEmail(email);
             }
         }
@@ -60,7 +62,7 @@ public class UserService {
         if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
             throw new ApiException(ErrorCode.BAD_CREDENTIALS, "Current password is wrong");
         }
-        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));  // Rule 3
+        users.updatePasswordHash(userId, passwordEncoder.encode(req.newPassword()));  // Rule 3
     }
 
     public MeResponse toMe(AppUser user) {
