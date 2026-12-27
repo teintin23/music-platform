@@ -318,3 +318,54 @@ CREATE CONSTRAINT TRIGGER song_complete_on_song_artist
 CREATE CONSTRAINT TRIGGER song_complete_on_song_genre
     AFTER UPDATE OR DELETE ON song_genre DEFERRABLE INITIALLY DEFERRED
     FOR EACH ROW EXECUTE FUNCTION trg_song_complete();
+
+
+CREATE OR REPLACE FUNCTION trg_chart_rank_limit() RETURNS trigger AS $$
+BEGIN
+    IF NEW.chart_rank < 1 OR NEW.chart_rank > 10 THEN
+        RAISE EXCEPTION 'Chart rank must be between 1 and 10, got %', NEW.chart_rank;
+    END IF;
+    RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS chart_song_rank_limit ON chart_song;
+CREATE TRIGGER chart_song_rank_limit BEFORE INSERT OR UPDATE ON chart_song
+FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_limit();
+
+DROP TRIGGER IF EXISTS chart_artist_rank_limit ON chart_artist;
+CREATE TRIGGER chart_artist_rank_limit BEFORE INSERT OR UPDATE ON chart_artist
+FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_limit();
+
+DROP TRIGGER IF EXISTS chart_listener_rank_limit ON chart_listener;
+CREATE TRIGGER chart_listener_rank_limit BEFORE INSERT OR UPDATE ON chart_listener
+FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_limit();
+
+
+-- Trigger: chart_rank_unique_per_chart
+CREATE OR REPLACE FUNCTION trg_chart_rank_unique() RETURNS trigger AS $$
+BEGIN
+    -- Check if another entry already has this rank in the same chart
+    IF TG_TABLE_NAME = 'chart_song' THEN
+        IF EXISTS (SELECT 1 FROM chart_song WHERE chart_id = NEW.chart_id AND chart_rank = NEW.chart_rank AND song_id != NEW.song_id) THEN
+            RAISE EXCEPTION 'Rank % already exists in chart %', NEW.chart_rank, NEW.chart_id;
+        END IF;
+    ELSIF TG_TABLE_NAME = 'chart_artist' THEN
+        IF EXISTS (SELECT 1 FROM chart_artist WHERE chart_id = NEW.chart_id AND chart_rank = NEW.chart_rank AND artist_id != NEW.artist_id) THEN
+            RAISE EXCEPTION 'Rank % already exists in chart %', NEW.chart_rank, NEW.chart_id;
+        END IF;
+    ELSIF TG_TABLE_NAME = 'chart_listener' THEN
+        IF EXISTS (SELECT 1 FROM chart_listener WHERE chart_id = NEW.chart_id AND chart_rank = NEW.chart_rank AND user_id != NEW.user_id) THEN
+            RAISE EXCEPTION 'Rank % already exists in chart %', NEW.chart_rank, NEW.chart_id;
+        END IF;
+    END IF;
+    RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS chart_rank_unique_song ON chart_song;
+CREATE TRIGGER chart_rank_unique_song BEFORE INSERT OR UPDATE ON chart_song FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_unique();
+
+DROP TRIGGER IF EXISTS chart_rank_unique_artist ON chart_artist;
+CREATE TRIGGER chart_rank_unique_artist BEFORE INSERT OR UPDATE ON chart_artist FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_unique();
+
+DROP TRIGGER IF EXISTS chart_rank_unique_listener ON chart_listener;
+CREATE TRIGGER chart_rank_unique_listener BEFORE INSERT OR UPDATE ON chart_listener FOR EACH ROW EXECUTE FUNCTION trg_chart_rank_unique();

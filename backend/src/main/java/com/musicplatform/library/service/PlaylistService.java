@@ -11,7 +11,6 @@ import com.musicplatform.library.dto.PlaylistSummary;
 import com.musicplatform.library.dto.UpdatePlaylistRequest;
 import com.musicplatform.library.entity.Playlist;
 import com.musicplatform.library.entity.PlaylistSong;
-import com.musicplatform.library.entity.PlaylistSongId;
 import com.musicplatform.library.repository.PlaylistRepository;
 import com.musicplatform.library.repository.PlaylistSongRepository;
 import com.musicplatform.security.CurrentUser;
@@ -48,13 +47,13 @@ public class PlaylistService {
 
     @Transactional(readOnly = true)
     public List<PlaylistSummary> mine(int userId) {
-        return summaries(playlists.findByUserIdOrderByCreatedTimeDescPlaylistIdDesc(userId));
+        return summaries(playlists.findByUserId(userId));
     }
 
     /** US-07-AC8: chỉ playlist public của user đó. */
     @Transactional(readOnly = true)
     public List<PlaylistSummary> publicOf(int userId) {
-        return summaries(playlists.findByUserIdAndPublicPlaylistTrueOrderByCreatedTimeDescPlaylistIdDesc(userId));
+        return summaries(playlists.findPublicByUserId(userId));
     }
 
     /** US-07-AC3: private của người khác (hoặc khách) → 404, không lộ là có tồn tại. */
@@ -74,12 +73,8 @@ public class PlaylistService {
     /** US-07-AC1, Rule 15: chủ sở hữu là người gọi, mặc định private. */
     @Transactional
     public PlaylistSummary create(int userId, CreatePlaylistRequest req) {
-        Playlist p = new Playlist();
-        p.setUserId(userId);
-        p.setName(cleanName(req.name()));
-        p.setPublicPlaylist(Boolean.TRUE.equals(req.isPublic()));
-        p.setCreatedTime(LocalDateTime.now());
-        playlists.save(p);
+        Playlist p = playlists.insert(userId, cleanName(req.name()), Boolean.TRUE.equals(req.isPublic()),
+                LocalDateTime.now());
         return new PlaylistSummary(p.getPlaylistId(), p.getName(), p.isPublicPlaylist(), 0, null,
                 p.getCreatedTime(), owner(userId));
     }
@@ -90,13 +85,15 @@ public class PlaylistService {
         Playlist p = requireOwned(userId, playlistId, false);
         if (req.name() != null) p.setName(cleanName(req.name()));
         if (req.isPublic() != null) p.setPublicPlaylist(req.isPublic());
+        playlists.update(playlistId, p.getName(), p.isPublicPlaylist());
         return summaries(List.of(p)).getFirst();
     }
 
     /** US-07-AC9. playlist_song xoá theo ON DELETE CASCADE. */
     @Transactional
     public void delete(int userId, int playlistId) {
-        playlists.delete(requireOwned(userId, playlistId, false));
+        requireOwned(userId, playlistId, false);
+        playlists.deleteById(playlistId);
     }
 
     // ---- bài trong playlist ------------------------------------------------
@@ -109,23 +106,19 @@ public class PlaylistService {
         if (playlistSongs.existsByPlaylistIdAndSongId(playlistId, songId)) {
             throw new ApiException(ErrorCode.SONG_ALREADY_IN_PLAYLIST);
         }
-        PlaylistSong ps = new PlaylistSong();
-        ps.setPlaylistId(playlistId);
-        ps.setSongId(songId);
-        ps.setAddedTime(LocalDateTime.now());
-        ps.setPosition(playlistSongs.maxPosition(playlistId) + 1);
-        playlistSongs.save(ps);
-        return new PlaylistSongItem(visiblePosition(playlistId, songId), ps.getAddedTime(), song);
+        LocalDateTime addedTime = LocalDateTime.now();
+        playlistSongs.insert(playlistId, songId, addedTime, playlistSongs.maxPosition(playlistId) + 1);
+        return new PlaylistSongItem(visiblePosition(playlistId, songId), addedTime, song);
     }
 
     /** US-07-AC5: xoá rồi dồn position về 1..n. */
     @Transactional
     public void removeSong(int userId, int playlistId, int songId) {
         requireOwned(userId, playlistId, true);
-        PlaylistSong ps = playlistSongs.findById(new PlaylistSongId(playlistId, songId))
+        PlaylistSong ps = playlistSongs.findById(playlistId, songId)
                 .orElseThrow(() -> notFound("Song in playlist"));
         int position = ps.getPosition();
-        playlistSongs.delete(ps);
+        playlistSongs.delete(playlistId, songId);
         playlistSongs.shiftUpAfter(playlistId, position);
     }
 
@@ -148,9 +141,11 @@ public class PlaylistService {
         songIds.forEach(id -> ordered.add(bySong.get(id)));
         rows.stream().filter(r -> !visible.contains(r.getSongId())).forEach(ordered::add);
         for (int i = 0; i < ordered.size(); i++) {
-            ordered.get(i).setPosition(i + 1);
+            PlaylistSong row = ordered.get(i);
+            if (row.getPosition() != i + 1) {               // chỉ UPDATE dòng thật sự đổi chỗ
+                playlistSongs.updatePosition(playlistId, row.getSongId(), i + 1);
+            }
         }
-        playlistSongs.saveAllAndFlush(ordered);
     }
 
     // ---- helper ------------------------------------------------------------

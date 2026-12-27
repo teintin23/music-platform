@@ -22,6 +22,7 @@ docs/
 ├── ERD.drawio · ERD.png              [SHARED]
 ├── spec/                             YÊU CẦU — nguồn sự thật
 │   ├── srs.md                        [SHARED]  SRS: phạm vi, actor, use case, FR/NFR có mã, ma trận phân quyền
+│   ├── business-description.md       [SHARED]  mô tả nghiệp vụ bản mới nhất (khớp ERD + init.sql), thay mục 2 của proposal
 │   ├── business-rules.md             [SHARED]  28 rule dạng text + nơi kiểm tra + owner
 │   └── user-stories.md               [SHARED]  US-01…US-17, tiêu chí chấp nhận US-xx-ACn, bảng truy vết
 ├── process/                          QUY TRÌNH
