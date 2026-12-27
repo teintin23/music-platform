@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Spotify EERD" id="spotify-eerd">
-    <mxGraphModel dx="3135" dy="1893" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2400" pageHeight="1800" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="2154" dy="1265" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="2400" pageHeight="1800" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -31,8 +31,8 @@
         <mxCell id="E_Chart" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Chart" vertex="1">
           <mxGeometry height="56" width="130" x="695" y="-10" as="geometry" />
         </mxCell>
-        <mxCell id="E_Play" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Play" vertex="1">
-          <mxGeometry height="56" width="130" x="695" y="1282" as="geometry" />
+        <mxCell id="R_Play" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Plays" vertex="1">
+          <mxGeometry height="76" width="140" x="690" y="1272" as="geometry" />
         </mxCell>
         <mxCell id="E_Playlist" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Playlist" vertex="1">
           <mxGeometry height="56" width="130" x="695" y="1532" as="geometry" />
@@ -51,12 +51,6 @@
         </mxCell>
         <mxCell id="R_Contains" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Contains" vertex="1">
           <mxGeometry height="66" width="110" x="1125" y="587" as="geometry" />
-        </mxCell>
-        <mxCell id="R_Plays" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Plays" vertex="1">
-          <mxGeometry height="66" width="120" x="410" y="1277" as="geometry" />
-        </mxCell>
-        <mxCell id="R_PlayedIn" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="PlayedIn" vertex="1">
-          <mxGeometry height="66" width="120" x="990" y="1277" as="geometry" />
         </mxCell>
         <mxCell id="R_Creates" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Creates" vertex="1">
           <mxGeometry height="66" width="120" x="410" y="1527" as="geometry" />
@@ -241,42 +235,26 @@
             <mxPoint x="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="L22" edge="1" parent="1" source="E_Listener" style="endArrow=none;html=1;rounded=0;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_Plays" value="">
+        <mxCell id="L22" edge="1" parent="1" source="E_Listener" style="endArrow=none;html=1;rounded=0;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_Play" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="200" y="1310" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="C22" connectable="0" parent="L22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="1" vertex="1">
+        <mxCell id="C22" connectable="0" parent="L22" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="M" vertex="1">
           <mxGeometry relative="1" x="-0.9438" as="geometry">
             <mxPoint x="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="L23" edge="1" parent="1" source="E_Play" style="shape=link;endArrow=none;html=1;rounded=0;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_Plays" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="C23" connectable="0" parent="L23" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="N" vertex="1">
-          <mxGeometry relative="1" x="-0.7576" as="geometry">
-            <mxPoint y="-12" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="L24" edge="1" parent="1" source="E_Play" style="shape=link;endArrow=none;html=1;rounded=0;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_PlayedIn" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="C24" connectable="0" parent="L24" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="N" vertex="1">
-          <mxGeometry relative="1" x="-0.7576" as="geometry">
-            <mxPoint y="-12" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="L25" edge="1" parent="1" source="E_Song" style="endArrow=none;html=1;rounded=0;exitX=0.6333;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_PlayedIn" value="">
+        <mxCell id="L25" edge="1" parent="1" source="E_Song" style="endArrow=none;html=1;rounded=0;exitX=0.6333;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;" target="R_Play" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1360" y="1310" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="C25" connectable="0" parent="L25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="1" vertex="1">
+        <mxCell id="C25" connectable="0" parent="L25" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontFamily=Helvetica;fontSize=13;fontStyle=1;labelBackgroundColor=none;" value="N" vertex="1">
           <mxGeometry relative="1" x="-0.9468" as="geometry">
             <mxPoint x="-12" as="offset" />
           </mxGeometry>
@@ -358,12 +336,6 @@
           <mxGeometry height="42" width="120" x="-390" y="720" as="geometry" />
         </mxCell>
         <mxCell id="AE5" edge="1" parent="1" source="A5_created_time" style="endArrow=none;html=1;rounded=0;strokeColor=#4D4D4D;" target="E_User" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="A6_artist_is_removed" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;dashed=1;" value="is_removed" vertex="1">
-          <mxGeometry height="42" width="110" x="800" y="484" as="geometry" />
-        </mxCell>
-        <mxCell id="AE6" edge="1" parent="1" source="A6_artist_is_removed" style="endArrow=none;html=1;rounded=0;" target="E_Artist" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="A7_artist_name" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="artist_name" vertex="1">
@@ -592,28 +564,22 @@
             <mxPoint x="760" y="1155" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="A32_play_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="&lt;u&gt;play_id&lt;/u&gt;" vertex="1">
-          <mxGeometry height="42" width="100" x="550" y="1384" as="geometry" />
-        </mxCell>
-        <mxCell id="AE32" edge="1" parent="1" source="A32_play_id" style="endArrow=none;html=1;rounded=0;" target="E_Play" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="A33_started_time" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="started_time" vertex="1">
-          <mxGeometry height="42" width="120" x="660" y="1409" as="geometry" />
+          <mxGeometry height="42" width="120" x="560" y="1380" as="geometry" />
         </mxCell>
-        <mxCell id="AE33" edge="1" parent="1" source="A33_started_time" style="endArrow=none;html=1;rounded=0;" target="E_Play" value="">
+        <mxCell id="AE33" edge="1" parent="1" source="A33_started_time" style="endArrow=none;html=1;rounded=0;" target="R_Play" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="A34_second_listened" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="second_listened" vertex="1">
-          <mxGeometry height="42" width="140" x="795" y="1409" as="geometry" />
+          <mxGeometry height="42" width="140" x="730" y="1419" as="geometry" />
         </mxCell>
-        <mxCell id="AE34" edge="1" parent="1" source="A34_second_listened" style="endArrow=none;html=1;rounded=0;" target="E_Play" value="">
+        <mxCell id="AE34" edge="1" parent="1" source="A34_second_listened" style="endArrow=none;html=1;rounded=0;" target="R_Play" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="A35_is_stream" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;dashed=1;" value="is_stream" vertex="1">
           <mxGeometry height="42" width="100" x="890" y="1354" as="geometry" />
         </mxCell>
-        <mxCell id="AE35" edge="1" parent="1" source="A35_is_stream" style="endArrow=none;html=1;rounded=0;" target="E_Play" value="">
+        <mxCell id="AE35" edge="1" parent="1" source="A35_is_stream" style="endArrow=none;html=1;rounded=0;" target="R_Play" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="A36_playlist_id" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="&lt;u&gt;playlist_id&lt;/u&gt;" vertex="1">
@@ -702,18 +668,6 @@
             <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="A42_is_removed" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;dashed=1;" value="is_removed" vertex="1">
-          <mxGeometry height="42" width="110" x="1205" y="525" as="geometry" />
-        </mxCell>
-        <mxCell id="AE42" edge="1" parent="1" source="A42_is_removed" style="endArrow=none;html=1;rounded=0;" target="E_Song" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="A43_album_is_removed" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;dashed=1;" value="is_removed" vertex="1">
-          <mxGeometry height="42" width="100" x="1000" y="415" as="geometry" />
-        </mxCell>
-        <mxCell id="AE43" edge="1" parent="1" source="A43_album_is_removed" style="endArrow=none;html=1;rounded=0;" target="E_Album" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="R_Follows" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="Follows" vertex="1">
           <mxGeometry height="62" width="142" x="409" y="589" as="geometry" />
         </mxCell>
@@ -732,9 +686,6 @@
         <mxCell id="R_RemovesArtist" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="RemovesArtist" vertex="1">
           <mxGeometry height="60" width="140" x="670" y="898" as="geometry" />
         </mxCell>
-        <mxCell id="A_rm_artist_time" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="removed_time" vertex="1">
-          <mxGeometry height="42" width="120" x="560" y="820" as="geometry" />
-        </mxCell>
         <mxCell id="L_RA_admin" edge="1" parent="1" source="E_Admin" style="endArrow=none;html=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="R_RemovesArtist" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -751,14 +702,8 @@
             <mxPoint x="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="AE_rm_artist_time" edge="1" parent="1" source="A_rm_artist_time" style="endArrow=none;html=1;rounded=0;" target="R_RemovesArtist" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="R_RemovesAlbum" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="RemovesAlbum" vertex="1">
           <mxGeometry height="60" width="140" x="920" y="965" as="geometry" />
-        </mxCell>
-        <mxCell id="A_rm_album_time" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="removed_time" vertex="1">
-          <mxGeometry height="42" width="120" x="820" y="897" as="geometry" />
         </mxCell>
         <mxCell id="L_RB_admin" edge="1" parent="1" source="E_Admin" style="endArrow=none;html=1;rounded=0;exitX=0.6923;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="R_RemovesAlbum" value="">
           <mxGeometry relative="1" as="geometry">
@@ -780,14 +725,8 @@
             <mxPoint x="-12" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="AE_rm_album_time" edge="1" parent="1" source="A_rm_album_time" style="endArrow=none;html=1;rounded=0;" target="R_RemovesAlbum" value="">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="R_RemovesSong" parent="1" style="rhombus;whiteSpace=wrap;html=1;strokeWidth=1.5;fontFamily=Helvetica;fontSize=13;" value="RemovesSong" vertex="1">
           <mxGeometry height="60" width="140" x="1130" y="1020" as="geometry" />
-        </mxCell>
-        <mxCell id="A_rm_song_time" parent="1" style="ellipse;whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;" value="removed_time" vertex="1">
-          <mxGeometry height="42" width="120" x="1140" y="960" as="geometry" />
         </mxCell>
         <mxCell id="L_RC_admin" edge="1" parent="1" source="E_Admin" style="endArrow=none;html=1;rounded=0;exitX=0.3077;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="R_RemovesSong" value="">
           <mxGeometry relative="1" as="geometry">
@@ -812,9 +751,6 @@
           <mxGeometry relative="1" x="-0.7" as="geometry">
             <mxPoint x="-10" as="offset" />
           </mxGeometry>
-        </mxCell>
-        <mxCell id="AE_rm_song_time" edge="1" parent="1" source="A_rm_song_time" style="endArrow=none;html=1;rounded=0;" target="R_RemovesSong" value="">
-          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

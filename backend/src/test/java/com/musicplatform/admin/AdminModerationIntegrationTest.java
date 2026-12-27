@@ -57,16 +57,15 @@ class AdminModerationIntegrationTest {
     }
 
     @Test
-    void removeThenRestoreSong_recordsAdminAndTime_rule28() throws Exception {
+    void removeThenRestoreSong_recordsAdmin_rule28() throws Exception {
         int admin = insertUser("admin");
         String title = "Mod " + UUID.randomUUID().toString().substring(0, 8);
         int song = insertSong(title);
 
         mvc.perform(post("/api/admin/catalog/songs/" + song + "/remove").header("Authorization", bearer(admin, "admin")))
                 .andExpect(status().isNoContent());
-        Map<String, Object> row = jdbc.queryForMap("select removed_by, removed_time from song where song_id = ?", song);
+        Map<String, Object> row = jdbc.queryForMap("select removed_by from song where song_id = ?", song);
         assertThat(row.get("removed_by")).isEqualTo(admin);
-        assertThat(row.get("removed_time")).isNotNull();
 
         // Danh sách admin vẫn thấy bài đã gỡ kèm người gỡ (US-12-AC3)
         mvc.perform(get("/api/admin/catalog/songs").param("q", title).param("removed", "true")
@@ -77,8 +76,7 @@ class AdminModerationIntegrationTest {
 
         mvc.perform(post("/api/admin/catalog/songs/" + song + "/restore").header("Authorization", bearer(admin, "admin")))
                 .andExpect(status().isNoContent());
-        row = jdbc.queryForMap("select removed_by, removed_time from song where song_id = ?", song);
+        row = jdbc.queryForMap("select removed_by from song where song_id = ?", song);
         assertThat(row.get("removed_by")).isNull();
-        assertThat(row.get("removed_time")).isNull();
     }
 }

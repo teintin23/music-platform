@@ -63,10 +63,6 @@ function describe(kind: CatalogKind, row: AnyRow) {
   return { id: r.artist.id, name: r.artist.name, cover: r.artist.avatarUrl, circle: true, sub: `@${r.username}`, extra: "" };
 }
 
-function formatTime(iso: string) {
-  return new Date(iso).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
-}
-
 export function CatalogTable() {
   const [kind, setKind] = useState<CatalogKind>("songs");
   const [filter, setFilter] = useState<RemovedFilter>("all");
@@ -147,7 +143,7 @@ export function CatalogTable() {
           </div>
           {data.items.map((row) => {
             const d = describe(kind, row);
-            const removed = row.removedTime !== null;
+            const removed = row.removedBy !== null;
             return (
               <div key={d.id}
                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-1.5 transition-colors duration-200 hover:bg-surface md:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1.4fr)_5.5rem]">
@@ -164,7 +160,7 @@ export function CatalogTable() {
                   {removed ? (
                     <span className="text-danger">
                       Đã gỡ <span className="text-ink-muted tabular-nums">
-                        · admin #{row.removedBy} · {formatTime(row.removedTime!)}
+                        · admin #{row.removedBy}
                       </span>
                     </span>
                   ) : (

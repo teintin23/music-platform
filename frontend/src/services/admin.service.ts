@@ -38,7 +38,7 @@ export const adminService = {
   updateArtist: (id: number, body: UpdateArtistAdminRequest) =>
     http<void>(`/admin/catalog/artists/${id}`, { method: "PATCH", body: json(body) }),
 
-  /** Gỡ (Rule 28): backend ghi removed_by = admin hiện tại, removed_time = now. */
+  /** Gỡ (Rule 28): backend ghi removed_by = admin hiện tại. */
   remove: (kind: CatalogKind, id: number) => http<void>(`/admin/catalog/${kind}/${id}/remove`, { method: "POST" }),
   restore: (kind: CatalogKind, id: number) => http<void>(`/admin/catalog/${kind}/${id}/restore`, { method: "POST" }),
 

@@ -2,25 +2,22 @@
 // Kiểu SongSummary / AlbumSummary / ArtistSummary / GenreDto thuộc types/catalog.ts [Linh] (S1-L-01).
 import type { AlbumSummary, ArtistSummary, GenreDto, SongSummary } from "@/types/catalog";
 
-/** removedBy / removedTime khác null = đã bị admin gỡ (Rule 28). */
+/** removedBy khác null = đã bị admin gỡ, là id admin đã gỡ (Rule 28). */
 export interface AdminSongRow {
   song: SongSummary;
   genres: GenreDto[];
   removedBy: number | null;
-  removedTime: string | null;
 }
 
 export interface AdminAlbumRow {
   album: AlbumSummary;
   removedBy: number | null;
-  removedTime: string | null;
 }
 
 export interface AdminArtistRow {
   artist: ArtistSummary;
   username: string;
   removedBy: number | null;
-  removedTime: string | null;
 }
 
 export interface GenreAdminRow {

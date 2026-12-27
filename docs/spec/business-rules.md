@@ -32,6 +32,6 @@
 | 25 | Monthly listeners = số listener khác nhau có >= 1 stream bài của artist trong 30 ngày gần nhất | stats | Tuấn Anh |
 | 26 | Listener và artist chỉ xem thống kê của mình; admin xem số liệu toàn nền tảng | stats | Tuấn Anh |
 | 27 | Artist nghe bài của chính mình vẫn tính stream | Không lọc theo user khi tính | Tuấn Anh |
-| 28 | Admin gỡ song/album/artist thì ghi admin nào gỡ, lúc nào; item bị gỡ ẩn với listener | DB trigger (removed_by là admin) + catalog lọc `removed_time IS NULL` | Linh (impl) / Hoàng Anh (API) |
+| 28 | Admin gỡ song/album/artist thì ghi admin nào gỡ; item bị gỡ ẩn với listener | DB trigger (removed_by là admin) + catalog lọc `removed_by IS NULL` | Linh (impl) / Hoàng Anh (API) |
 
 Ràng buộc bổ sung (§6.3): `play.second_listened <= song.duration` (DB trigger); chart entry chỉ tham chiếu chart đúng type (DB trigger).

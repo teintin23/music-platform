@@ -15,11 +15,11 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
 
     String SELECT = """
             select a as album,
-                   (select count(s) from Song s where s.album = a and s.removedTime is null) as songCount
+                   (select count(s) from Song s where s.album = a and s.removedBy is null) as songCount
             from Album a join fetch a.artist ar
             """;
     /** Rule 28: album và artist sở hữu đều chưa bị gỡ. */
-    String VISIBLE = " where a.removedTime is null and ar.removedTime is null ";
+    String VISIBLE = " where a.removedBy is null and ar.removedBy is null ";
 
     @Query(SELECT + VISIBLE + "and a.id = :id")
     Optional<AlbumWithCount> findVisible(int id);
@@ -43,11 +43,11 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
     Page<AlbumWithCount> findForAdmin(String contains, boolean withRemoved, boolean withActive, Pageable pageable);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "update album set removed_by = :adminId, removed_time = now() "
-            + "where album_id = :id and removed_time is null", nativeQuery = true)
+    @Query(value = "update album set removed_by = :adminId "
+            + "where album_id = :id and removed_by is null", nativeQuery = true)
     void remove(int id, int adminId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update Album a set a.removedBy = null, a.removedTime = null where a.id = :id")
+    @Query("update Album a set a.removedBy = null where a.id = :id")
     void restore(int id);
 }
