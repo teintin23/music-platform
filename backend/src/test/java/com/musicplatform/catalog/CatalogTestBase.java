@@ -2,7 +2,6 @@ package com.musicplatform.catalog;
 
 import com.musicplatform.security.JwtService;
 import com.musicplatform.storage.service.FileStorage;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,7 +30,6 @@ public abstract class CatalogTestBase {
 
     @Autowired protected MockMvc mvc;
     @Autowired protected JdbcTemplate jdbc;
-    @Autowired protected EntityManager em;
     @Autowired private JwtService jwt;
     @MockitoBean protected FileStorage storage;
 
@@ -87,7 +85,6 @@ public abstract class CatalogTestBase {
     protected void remove(String table, int id) {
         jdbc.update("update " + table + " set removed_by = ? where " + table + "_id = ?",
                 admin(), id);
-        em.clear();
     }
 
     protected int count(String sql, Object... args) {

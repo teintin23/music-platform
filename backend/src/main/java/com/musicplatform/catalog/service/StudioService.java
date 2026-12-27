@@ -8,7 +8,6 @@ import com.musicplatform.catalog.dto.SongUploadData;
 import com.musicplatform.catalog.dto.StudioSong;
 import com.musicplatform.catalog.dto.UpdateSongRequest;
 import com.musicplatform.catalog.entity.Album;
-import com.musicplatform.catalog.entity.Song;
 import com.musicplatform.catalog.entity.SongArtist;
 import com.musicplatform.catalog.repository.AlbumRepository;
 import com.musicplatform.catalog.repository.AlbumWithCount;
@@ -83,7 +82,9 @@ public class StudioService {
         Set<Integer> featuredIds = requireFeatured(artistId, data.featuredArtistIds());
         media.checkAudio(file);
         media.checkImage(cover, MediaUploader.MAX_COVER_BYTES, "cover");
-        Album album = data.albumId() == null ? null : requireOwnAlbum(artistId, data.albumId());
+        if (data.albumId() != null) {
+            requireOwnAlbum(artistId, data.albumId());
+        }
 
         List<String> stored = new ArrayList<>();
         try {
@@ -92,13 +93,7 @@ public class StudioService {
             String coverKey = media.store("covers", cover);
             stored.add(coverKey);
             Integer songId = tx.execute(status -> {
-                Song song = new Song();
-                song.setTitle(title);
-                song.setDuration(data.durationSec());
-                song.setFileKey(fileKey);
-                song.setCoverKey(coverKey);
-                song.setAlbum(album);
-                int id = songs.saveAndFlush(song).getId();
+                int id = songs.insert(title, data.durationSec(), fileKey, coverKey, data.albumId());
                 songArtists.insert(id, artistId, SongArtist.MAIN);                     // Rule 9
                 featuredIds.forEach(f -> songArtists.insert(id, f, SongArtist.FEATURED));
                 genreIds.forEach(g -> songGenres.insert(id, g));
@@ -116,22 +111,22 @@ public class StudioService {
         if (songs.findVisible(List.of(songId)).isEmpty()) {
             throw CatalogBrowseService.notFound("Song", songId);
         }
-        if (!songArtists.existsBySongIdAndArtistIdAndCreditRole(songId, artistId, SongArtist.MAIN)) {
+        if (!songArtists.isMainArtist(songId, artistId)) {
             throw new ApiException(ErrorCode.FORBIDDEN, "Only the main artist can edit this song");   // Rule 9
         }
         Set<Integer> genreIds = req.getGenreIds() == null ? null : requireGenres(req.getGenreIds());
         Set<Integer> featuredIds = req.getFeaturedArtistIds() == null
                 ? null : requireFeatured(artistId, req.getFeaturedArtistIds());
-        Album album = req.getAlbumId() == null ? null : requireOwnAlbum(artistId, req.getAlbumId());
+        if (req.getAlbumId() != null) {
+            requireOwnAlbum(artistId, req.getAlbumId());
+        }
 
-        Song song = songs.findById(songId).orElseThrow();
         if (req.getTitle() != null) {
-            song.setTitle(Texts.require(req.getTitle(), Texts.SONG_TITLE_MAX, "title"));
+            songs.updateTitle(songId, Texts.require(req.getTitle(), Texts.SONG_TITLE_MAX, "title"));
         }
         if (req.isAlbumIdSent()) {
-            song.setAlbum(album);                                                      // Rule 6
+            songs.updateAlbum(songId, req.getAlbumId());                               // Rule 6
         }
-        songs.flush();
         if (genreIds != null) {
             songGenres.deleteBySongId(songId);
             genreIds.forEach(g -> songGenres.insert(songId, g));
@@ -156,13 +151,7 @@ public class StudioService {
 
         String coverKey = media.store("covers", cover);
         try {
-            return tx.execute(status -> {
-                Album album = new Album();
-                album.setArtist(artists.getReferenceById(artistId));                   // Rule 7
-                album.setTitle(albumTitle);
-                album.setCoverKey(coverKey);
-                return summary(albums.saveAndFlush(album).getId());
-            });
+            return tx.execute(status -> summary(albums.insert(artistId, albumTitle, coverKey)));   // Rule 7
         } catch (RuntimeException e) {
             media.discard(coverKey);
             throw e;
@@ -179,14 +168,7 @@ public class StudioService {
         AlbumSummary updated;
         try {
             updated = tx.execute(status -> {
-                Album album = albums.findById(albumId).orElseThrow();
-                if (albumTitle != null) {
-                    album.setTitle(albumTitle);
-                }
-                if (newKey != null) {
-                    album.setCoverKey(newKey);
-                }
-                albums.flush();
+                albums.update(albumId, albumTitle, newKey);
                 return summary(albumId);
             });
         } catch (RuntimeException e) {
@@ -208,7 +190,7 @@ public class StudioService {
 
     /** Rule 7: chỉ dùng album của chính mình. */
     private Album requireOwnAlbum(int artistId, int albumId) {
-        Album album = albums.findVisible(albumId).map(AlbumWithCount::getAlbum)
+        Album album = albums.findVisible(albumId).map(AlbumWithCount::album)
                 .orElseThrow(() -> CatalogBrowseService.notFound("Album", albumId));
         if (album.getArtist().getId() != artistId) {
             throw new ApiException(ErrorCode.FORBIDDEN, "This album belongs to another artist");
@@ -226,7 +208,7 @@ public class StudioService {
     private Set<Integer> requireFeatured(int mainArtistId, Collection<Integer> artistIds) {
         Set<Integer> ids = distinct(artistIds);
         ids.remove(mainArtistId);
-        if (!ids.isEmpty() && artists.findByIdInAndRemovedByIsNull(ids).size() != ids.size()) {
+        if (!ids.isEmpty() && artists.findVisible(ids).size() != ids.size()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "featuredArtistIds: unknown artist");
         }
         return ids;

@@ -8,7 +8,6 @@ import com.musicplatform.catalog.repository.AlbumRepository;
 import com.musicplatform.catalog.repository.ArtistRepository;
 import com.musicplatform.catalog.repository.SongRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,18 +27,18 @@ class CatalogSearchService implements CatalogSearchApi {
     @Override
     public List<SongSummary> searchSongs(String keyword, int limit) {
         return mapper.toSummaries(songs.search(
-                LikePattern.contains(keyword), LikePattern.startsWith(keyword), Limit.of(limit)));
+                LikePattern.contains(keyword), LikePattern.startsWith(keyword), limit));
     }
 
     @Override
     public List<ArtistSummary> searchArtists(String keyword, int limit) {
-        return artists.search(LikePattern.contains(keyword), LikePattern.startsWith(keyword), Limit.of(limit))
+        return artists.search(LikePattern.contains(keyword), LikePattern.startsWith(keyword), limit)
                 .stream().map(mapper::toSummary).toList();
     }
 
     @Override
     public List<AlbumSummary> searchAlbums(String keyword, int limit) {
-        return albums.search(LikePattern.contains(keyword), LikePattern.startsWith(keyword), Limit.of(limit))
+        return albums.search(LikePattern.contains(keyword), LikePattern.startsWith(keyword), limit)
                 .stream().map(mapper::toSummary).toList();
     }
 }

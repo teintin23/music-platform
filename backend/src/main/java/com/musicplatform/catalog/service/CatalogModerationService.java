@@ -7,7 +7,6 @@ import com.musicplatform.catalog.api.dto.AdminSongRow;
 import com.musicplatform.catalog.api.dto.GenreAdminRow;
 import com.musicplatform.catalog.api.dto.GenreDto;
 import com.musicplatform.catalog.api.dto.SongSummary;
-import com.musicplatform.catalog.entity.Album;
 import com.musicplatform.catalog.entity.Artist;
 import com.musicplatform.catalog.entity.Genre;
 import com.musicplatform.catalog.entity.Song;
@@ -24,7 +23,6 @@ import com.musicplatform.user.api.dto.UserSummary;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +71,7 @@ class CatalogModerationService implements CatalogModerationApi {
         return PageResponse.from(
                 albums.findForAdmin(LikePattern.contains(q), includeRemoved(removed), includeActive(removed),
                         CatalogBrowseService.pageable(page, size)),
-                row -> new AdminAlbumRow(mapper.toSummary(row), row.getAlbum().getRemovedBy()));
+                row -> new AdminAlbumRow(mapper.toSummary(row), row.album().getRemovedBy()));
     }
 
     @Override
@@ -93,9 +91,9 @@ class CatalogModerationService implements CatalogModerationApi {
 
     @Override
     public void updateSong(int songId, String title, List<Integer> genreIds) {
-        Song song = require(songs, "Song", songId);
+        require(songs.existsById(songId), "Song", songId);
         if (title != null) {
-            song.setTitle(Texts.require(title, Texts.SONG_TITLE_MAX, "title"));
+            songs.updateTitle(songId, Texts.require(title, Texts.SONG_TITLE_MAX, "title"));
         }
         if (genreIds != null) {
             Set<Integer> ids = StudioService.distinct(genreIds);
@@ -107,17 +105,17 @@ class CatalogModerationService implements CatalogModerationApi {
 
     @Override
     public void updateAlbum(int albumId, String title) {
-        Album album = require(albums, "Album", albumId);
+        require(albums.existsById(albumId), "Album", albumId);
         if (title != null) {
-            album.setTitle(Texts.require(title, Texts.ALBUM_TITLE_MAX, "title"));
+            albums.update(albumId, Texts.require(title, Texts.ALBUM_TITLE_MAX, "title"), null);
         }
     }
 
     @Override
     public void updateArtist(int artistId, String artistName) {
-        Artist artist = require(artists, "Artist", artistId);
+        require(artists.existsById(artistId), "Artist", artistId);
         if (artistName != null) {
-            artist.setName(Texts.require(artistName, Texts.ARTIST_NAME_MAX, "artistName"));
+            artists.update(artistId, Texts.require(artistName, Texts.ARTIST_NAME_MAX, "artistName"), null);
         }
     }
 
@@ -125,37 +123,37 @@ class CatalogModerationService implements CatalogModerationApi {
 
     @Override
     public void removeSong(int songId, int adminId) {
-        require(songs, "Song", songId);
+        require(songs.existsById(songId), "Song", songId);
         songs.remove(songId, adminId);
     }
 
     @Override
     public void restoreSong(int songId) {
-        require(songs, "Song", songId);
+        require(songs.existsById(songId), "Song", songId);
         songs.restore(songId);
     }
 
     @Override
     public void removeAlbum(int albumId, int adminId) {
-        require(albums, "Album", albumId);
+        require(albums.existsById(albumId), "Album", albumId);
         albums.remove(albumId, adminId);
     }
 
     @Override
     public void restoreAlbum(int albumId) {
-        require(albums, "Album", albumId);
+        require(albums.existsById(albumId), "Album", albumId);
         albums.restore(albumId);
     }
 
     @Override
     public void removeArtist(int artistId, int adminId) {
-        require(artists, "Artist", artistId);
+        require(artists.existsById(artistId), "Artist", artistId);
         artists.remove(artistId, adminId);
     }
 
     @Override
     public void restoreArtist(int artistId) {
-        require(artists, "Artist", artistId);
+        require(artists.existsById(artistId), "Artist", artistId);
         artists.restore(artistId);
     }
 
@@ -165,7 +163,7 @@ class CatalogModerationService implements CatalogModerationApi {
     @Transactional(readOnly = true)
     public List<GenreAdminRow> listGenres() {
         return genres.findAllWithSongCount().stream()
-                .map(g -> new GenreAdminRow(g.getId(), g.getName(), g.getSongCount()))
+                .map(g -> new GenreAdminRow(g.id(), g.name(), g.songCount()))
                 .toList();
     }
 
@@ -175,29 +173,37 @@ class CatalogModerationService implements CatalogModerationApi {
         if (genres.existsByNameIgnoreCase(genreName)) {
             throw new ApiException(ErrorCode.GENRE_NAME_TAKEN);
         }
-        return save(new Genre(genreName));
+        try {
+            Genre created = genres.insert(genreName);
+            return new GenreDto(created.id(), created.name());
+        } catch (DataIntegrityViolationException e) {       // request khác vừa tạo cùng tên
+            throw new ApiException(ErrorCode.GENRE_NAME_TAKEN);
+        }
     }
 
     @Override
     public GenreDto renameGenre(int genreId, String name) {
-        Genre genre = require(genres, "Genre", genreId);
+        require(genres.existsById(genreId), "Genre", genreId);
         String genreName = Texts.require(name, Texts.GENRE_NAME_MAX, "name");
         if (genres.existsByNameIgnoreCaseAndIdNot(genreName, genreId)) {
             throw new ApiException(ErrorCode.GENRE_NAME_TAKEN);
         }
-        genre.setName(genreName);
-        return save(genre);
+        try {
+            genres.updateName(genreId, genreName);
+            return new GenreDto(genreId, genreName);
+        } catch (DataIntegrityViolationException e) {       // request khác vừa dùng tên này
+            throw new ApiException(ErrorCode.GENRE_NAME_TAKEN);
+        }
     }
 
     @Override
     public void deleteGenre(int genreId) {
-        Genre genre = require(genres, "Genre", genreId);
+        require(genres.existsById(genreId), "Genre", genreId);
         if (songGenres.existsByGenreId(genreId)) {
             throw new ApiException(ErrorCode.GENRE_IN_USE);
         }
         try {
-            genres.delete(genre);
-            genres.flush();
+            genres.deleteById(genreId);
         } catch (DataIntegrityViolationException e) {       // vừa có bài dùng genre này
             throw new ApiException(ErrorCode.GENRE_IN_USE);
         }
@@ -205,17 +211,10 @@ class CatalogModerationService implements CatalogModerationApi {
 
     // --------------------------------------------------------------- helpers
 
-    private GenreDto save(Genre genre) {
-        try {
-            Genre saved = genres.saveAndFlush(genre);
-            return new GenreDto(saved.getId(), saved.getName());
-        } catch (DataIntegrityViolationException e) {       // request khác vừa tạo cùng tên
-            throw new ApiException(ErrorCode.GENRE_NAME_TAKEN);
+    private static void require(boolean exists, String what, int id) {
+        if (!exists) {
+            throw CatalogBrowseService.notFound(what, id);
         }
-    }
-
-    private static <T> T require(JpaRepository<T, Integer> repository, String what, int id) {
-        return repository.findById(id).orElseThrow(() -> CatalogBrowseService.notFound(what, id));
     }
 
     private static boolean includeRemoved(Boolean removed) {
