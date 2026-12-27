@@ -14,6 +14,7 @@ export function SongsWorkspace() {
   const [uploads, setUploads] = useState(0);
   return (
     <div className="flex flex-col gap-8">
+      <h1 className="sr-only">Bài hát</h1>
       {/* key đổi sau mỗi lần đăng → form trống trở lại */}
       <SongUploadForm key={uploads} onUploaded={() => { setUploads((n) => n + 1); query.reload(); }} />
       <section>
