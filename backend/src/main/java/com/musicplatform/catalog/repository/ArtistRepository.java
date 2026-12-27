@@ -14,19 +14,19 @@ import java.util.Optional;
 
 public interface ArtistRepository extends JpaRepository<Artist, Integer> {
 
-    boolean existsByIdAndRemovedTimeIsNull(int id);
+    boolean existsByIdAndRemovedByIsNull(int id);
 
-    Optional<Artist> findByIdAndRemovedTimeIsNull(int id);
+    Optional<Artist> findByIdAndRemovedByIsNull(int id);
 
-    List<Artist> findByIdInAndRemovedTimeIsNull(Collection<Integer> ids);
+    List<Artist> findByIdInAndRemovedByIsNull(Collection<Integer> ids);
 
-    @Query(value = "select a from Artist a where a.removedTime is null order by a.name, a.id",
-            countQuery = "select count(a) from Artist a where a.removedTime is null")
+    @Query(value = "select a from Artist a where a.removedBy is null order by a.name, a.id",
+            countQuery = "select count(a) from Artist a where a.removedBy is null")
     Page<Artist> findVisible(Pageable pageable);
 
     @Query("""
             select a from Artist a
-            where a.removedTime is null and a.name ilike :contains escape '!'
+            where a.removedBy is null and a.name ilike :contains escape '!'
             order by case when a.name ilike :startsWith escape '!' then 0 else 1 end, a.name, a.id
             """)
     List<Artist> search(String contains, String startsWith, Limit limit);
@@ -46,11 +46,11 @@ public interface ArtistRepository extends JpaRepository<Artist, Integer> {
     Page<Artist> findForAdmin(String contains, boolean withRemoved, boolean withActive, Pageable pageable);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = "update artist set removed_by = :adminId, removed_time = now() "
-            + "where artist_id = :id and removed_time is null", nativeQuery = true)
+    @Query(value = "update artist set removed_by = :adminId "
+            + "where artist_id = :id and removed_by is null", nativeQuery = true)
     void remove(int id, int adminId);
 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update Artist a set a.removedBy = null, a.removedTime = null where a.id = :id")
+    @Query("update Artist a set a.removedBy = null where a.id = :id")
     void restore(int id);
 }

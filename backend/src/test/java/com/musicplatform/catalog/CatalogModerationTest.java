@@ -11,8 +11,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -64,15 +62,13 @@ class CatalogModerationTest extends CatalogTestBase {
     }
 
     @Test
-    @DisplayName("US-12-AC3 gỡ bài: ghi ai gỡ và lúc nào, bài biến mất với listener, admin vẫn thấy (Rule 28)")
+    @DisplayName("US-12-AC3 gỡ bài: ghi admin nào gỡ, bài biến mất với listener, admin vẫn thấy (Rule 28)")
     void removeSong_recordsAdminAndHidesSong_rule28() throws Exception {
         int song = song("Zyx", artist, genre, null);
         moderation.removeSong(song, admin);
 
         AdminSongRow row = moderation.listSongs("zyx", true, 0, 20).items().getFirst();
         assertThat(row.removedBy()).isEqualTo(admin);
-        assertThat(Duration.between(LocalDateTime.parse(row.removedTime()), LocalDateTime.now()).abs())
-                .isLessThan(Duration.ofMinutes(5));
         assertThat(row.genres()).extracting(GenreDto::id).containsExactly(genre);
 
         mvc.perform(get("/api/catalog/songs/{id}", song)).andExpect(status().isNotFound());
@@ -92,12 +88,12 @@ class CatalogModerationTest extends CatalogTestBase {
     }
 
     @Test
-    @DisplayName("US-12-AC4 khôi phục: removed_by, removed_time về null và bài hiện lại")
+    @DisplayName("US-12-AC4 khôi phục: removed_by về null và bài hiện lại")
     void restoreSong_showsSongAgain() throws Exception {
         int song = song("Zyx", artist, genre, null);
         moderation.removeSong(song, admin);
         moderation.restoreSong(song);
-        assertThat(count("select count(*) from song where song_id = ? and removed_by is null and removed_time is null",
+        assertThat(count("select count(*) from song where song_id = ? and removed_by is null",
                 song)).isOne();
         mvc.perform(get("/api/catalog/songs/{id}", song)).andExpect(status().isOk());
     }
@@ -118,7 +114,7 @@ class CatalogModerationTest extends CatalogTestBase {
         moderation.removeArtist(artist, admin);
         mvc.perform(get("/api/catalog/songs/{id}", onAlbum)).andExpect(status().isNotFound());
         mvc.perform(get("/api/catalog/songs/{id}", single)).andExpect(status().isNotFound());
-        assertThat(count("select count(*) from song where song_id in (?, ?) and removed_time is not null",
+        assertThat(count("select count(*) from song where song_id in (?, ?) and removed_by is not null",
                 onAlbum, single)).isZero();
         moderation.restoreArtist(artist);
         mvc.perform(get("/api/catalog/songs/{id}", single)).andExpect(status().isOk());

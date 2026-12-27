@@ -12,10 +12,6 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
-import java.time.LocalDateTime;
 
 /** Thuộc đúng 1 artist, là người tạo (Rule 7). */
 @Entity
@@ -40,8 +36,4 @@ public class Album {
 
     @Column(name = "removed_by")
     private Integer removedBy;
-
-    @JdbcTypeCode(SqlTypes.LOCAL_DATE_TIME)
-    @Column(name = "removed_time")
-    private LocalDateTime removedTime;
 }

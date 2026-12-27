@@ -1,0 +1,11 @@
+DELETE FROM chart_listener;
+DELETE FROM chart_artist;
+DELETE FROM chart_song;
+DELETE FROM chart;
+DELETE FROM play;
+DELETE FROM song_genre;
+DELETE FROM song_artist;
+DELETE FROM song;
+DELETE FROM artist;
+DELETE FROM genre;
+DELETE FROM app_user;

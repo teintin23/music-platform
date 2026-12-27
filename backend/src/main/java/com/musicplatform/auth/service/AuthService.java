@@ -43,12 +43,9 @@ public class AuthService {
         if (users.existsByEmailIgnoreCase(email)) {
             throw new ApiException(ErrorCode.EMAIL_TAKEN);      // Rule 2
         }
-        AppUser user = new AppUser();
-        user.setUsername(req.username());
-        user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(req.password()));  // Rule 3
-        user.setRole(CurrentUser.ROLE_LISTENER);
-        users.save(user);
+        AppUser user = users.insert(req.username(), email,
+                passwordEncoder.encode(req.password()),                 // Rule 3
+                CurrentUser.ROLE_LISTENER);
         return issue(user);
     }
 

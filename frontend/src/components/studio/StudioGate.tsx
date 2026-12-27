@@ -12,7 +12,7 @@ const TABS = [
   { href: "/studio", label: "Hồ sơ" },
   { href: "/studio/songs", label: "Bài hát" },
   { href: "/studio/albums", label: "Album" },
-  // Tuấn Anh (S3-TA-01): { href: "/studio/analytics", label: "Phân tích" }
+  { href: "/studio/analytics", label: "Phân tích" }, // trang của Tuấn Anh (S3-TA-01)
 ];
 
 export function StudioGate({ children }: { children: React.ReactNode }) {

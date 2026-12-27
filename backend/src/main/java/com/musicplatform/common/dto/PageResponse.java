@@ -22,6 +22,15 @@ public record PageResponse<T>(List<T> items, int page, int size, long totalItems
                 page.getTotalElements(), page.getTotalPages());
     }
 
+    public static <T> PageResponse<T> empty(int page, int size) {
+        return new PageResponse<>(List.of(), page, size, 0, 0);
+    }
+
+    public static <T> PageResponse<T> of(List<T> items, int page, int size, long totalItems) {
+        int totalPages = (int) Math.ceil((double) totalItems / size);
+        return new PageResponse<>(items, page, size, totalItems, totalPages);
+    }
+    
     /** Kẹp size về [1, MAX_SIZE], page về >= 0. */
     public static int clampSize(Integer size) {
         if (size == null || size < 1) return DEFAULT_SIZE;

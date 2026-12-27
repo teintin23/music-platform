@@ -5,6 +5,7 @@ import { Pill } from "@/components/ui/Pill";
 
 const LINKS = [
   { href: "/admin", label: "Tổng quan" },
+  { href: "/admin/dashboard", label: "Bảng điều khiển" },
   { href: "/admin/catalog", label: "Kiểm duyệt" },
   { href: "/admin/genres", label: "Genre" },
 ];

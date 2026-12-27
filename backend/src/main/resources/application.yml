@@ -16,10 +16,9 @@ spring:
     hibernate:
       # Schema do database/init.sql quản lý. Hibernate chỉ kiểm tra, KHÔNG tự tạo/sửa bảng.
       ddl-auto: validate
-    properties:
-      hibernate:
-        jdbc:
-          time_zone: UTC
+    # Không đặt hibernate.jdbc.time_zone: cột TIMESTAMP (không múi giờ) lưu đúng giờ Việt Nam như
+    # LocalDateTime trong code và như seed (Postgres TZ = Asia/Ho_Chi_Minh). Đặt UTC làm Hibernate
+    # đổi giờ khi ghi/đọc, lệch 7 tiếng so với dữ liệu đọc bằng SQL thuần (stats, chart).
   sql:
     init:
       mode: never

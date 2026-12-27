@@ -285,8 +285,8 @@ comm -23 <(grep -oE "^- \*\*$ids" docs/spec/user-stories.md | grep -oE "$ids" | 
 
 - **US-12-AC1** Cho tài khoản không phải admin, khi gọi `/api/admin/**`, thì nhận 403; mở `/admin/*` thì bị chuyển `/`.
 - **US-12-AC2** Cho từ khoá `q` và bộ lọc `removed`, khi xem danh sách song/album/artist, thì chỉ có item khớp; không truyền `removed` thì có cả hai loại.
-- **US-12-AC3** Cho một bài, khi gỡ, thì `removed_by` là admin hiện tại, `removed_time` là lúc gỡ; bài biến mất khỏi newest, search, genre, playlist, trang artist; danh sách admin vẫn thấy kèm ai gỡ, lúc nào (Rule 28).
-- **US-12-AC4** Cho bài đã gỡ, khi khôi phục, thì `removed_by` và `removed_time` về null và bài hiện lại với listener. *(S)*
+- **US-12-AC3** Cho một bài, khi gỡ, thì `removed_by` là admin hiện tại; bài biến mất khỏi newest, search, genre, playlist, trang artist; danh sách admin vẫn thấy kèm admin nào gỡ (Rule 28).
+- **US-12-AC4** Cho bài đã gỡ, khi khôi phục, thì `removed_by` về null và bài hiện lại với listener. *(S)*
 - **US-12-AC5** Cho album hoặc artist bị gỡ, thì mọi bài của album đó, hoặc mọi bài có main artist đó, bị ẩn với listener mà không cần gỡ từng bài (Rule 28).
 - **US-12-AC6** Cho sửa genre của bài thành danh sách rỗng, thì nhận 400 `GENRE_REQUIRED` (Rule 5).
 - **US-12-AC7** Cho tên genre đã tồn tại, khi tạo hoặc đổi tên, thì nhận 409 `GENRE_NAME_TAKEN` (Rule 11).

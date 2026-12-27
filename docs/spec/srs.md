@@ -38,7 +38,7 @@ Muzique là web nghe nhạc với ba vai trò:
 | Stream | Play có `second_listened >= 15` (Rule 13). Chỉ stream được tính vào chart và thống kê |
 | Single | Bài không thuộc album nào (Rule 6) |
 | Main / featured artist | Mỗi bài có đúng 1 main artist (người upload), các artist khác là featured (Rule 9) |
-| Gỡ (remove) | Soft delete: ghi `removed_by` + `removed_time`; item bị ẩn với listener (Rule 28) |
+| Gỡ (remove) | Soft delete: ghi `removed_by`; item bị ẩn với listener (Rule 28) |
 | Chart | Top 10 song / artist / listener theo kỳ `last_7_days`, `current_month`, `all_time`, hệ thống tạo lúc 00:00 (Rule 21) |
 | Monthly listeners | Số listener khác nhau có ≥ 1 stream bài của artist trong 30 ngày gần nhất (Rule 25) |
 | Contract | Đặc tả API trong `docs/api/`; code phải khớp 100% |

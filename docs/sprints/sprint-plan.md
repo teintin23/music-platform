@@ -216,7 +216,7 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 - **Story:** US-12 (phần dữ liệu) · Rules 5, 11, 28
 - **Input:** README §3 (`CatalogModerationApi`), `docs/api/admin.md`, `database/init.sql` (trigger `*_removed_by_is_admin`)
 - **Output:** `catalog/service/CatalogModerationService.java`; test `catalog/**`
-- **AC:** list có `q`, lọc `removed`; remove ghi `removed_by`/`removed_time`, restore xoá cả hai; xoá genre đang dùng → `ApiException(GENRE_IN_USE)`; trùng tên → `GENRE_NAME_TAKEN`; sửa genre của bài với list rỗng → `GENRE_REQUIRED`
+- **AC:** list có `q`, lọc `removed`; remove ghi `removed_by`, restore xoá nó; xoá genre đang dùng → `ApiException(GENRE_IN_USE)`; trùng tên → `GENRE_NAME_TAKEN`; sửa genre của bài với list rỗng → `GENRE_REQUIRED`
 - **Branch:** `linh/feat/catalog-moderation` · **Commit:** `feat(catalog): moderation API for admin (Rules 5, 11, 28)`
 - **Hạn:** T5 17/12 12:00
 
@@ -303,10 +303,10 @@ Nhiều agent trên cùng máy: mỗi task một worktree — `git worktree add 
 | S1-HA-01 · S1-HA-02 · S1-HA-03 · S1-HA-04 · S1-HA-05 | Hoàng Anh | S1 | [x] [x] [x] [x] [x] |
 | S1-L-01 · S1-L-02 · S1-L-03 · S1-L-04 · S1-L-05 | Linh | S1 | [x] [x] [x] [x] [x] |
 | S1-TA-01 · S1-TA-02 · S1-TA-03 | Tuấn Anh | S1 | [ ] [ ] [ ] |
-| S2-HA-01 · S2-HA-02 · S2-HA-03 · S2-HA-04 | Hoàng Anh | S2 | [x] [ ] [x] [x] |
+| S2-HA-01 · S2-HA-02 · S2-HA-03 · S2-HA-04 | Hoàng Anh | S2 | [x] [x] [x] [x] |
 | S2-L-01 · S2-L-02 · S2-L-03 · S2-L-04 | Linh | S2 | [x] [x] [ ] [x] |
 | S2-TA-01 · S2-TA-02 · S2-TA-03 | Tuấn Anh | S2 | [ ] [ ] [ ] |
-| S3-HA-01 · S3-HA-02 | Hoàng Anh | S3 | [x] [ ] |
+| S3-HA-01 · S3-HA-02 | Hoàng Anh | S3 | [x] [x] |
 | S3-L-01 · S3-L-02 | Linh | S3 | [ ] [x] |
 | S3-TA-01 · S3-TA-02 | Tuấn Anh | S3 | [ ] [ ] |
 | S3-ALL | cả nhóm | S3 | [ ] |

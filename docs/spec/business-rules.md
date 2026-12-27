@@ -18,7 +18,7 @@
 | 11 | Không xoá được genre còn bài dùng; tên genre duy nhất | DB `ON DELETE RESTRICT` + unique → 409 | Linh (impl) / Hoàng Anh (API) |
 | 12 | Mỗi lần dừng phát (hết bài / chọn bài khác / skip / đóng app) tạo 1 play; pause không phải dừng | Player FE + `POST /api/plays` | Tuấn Anh |
 | 13 | Play là stream chỉ khi nghe >= 15 giây; play ngắn hơn vẫn nằm trong lịch sử | Query stats/chart lọc `second_listened >= 15` | Tuấn Anh |
-| 14 | Nghe 1 bài bao nhiêu lần cũng được, mỗi lần 1 record | Không unique trên play | Tuấn Anh |
+| 14 | Nghe 1 bài bao nhiêu lần cũng được, mỗi lần 1 record | PK `play (user_id, song_id, started_time)`: mỗi lần nghe khác `started_time`; gửi lại đúng play đó thì bỏ qua (`ON CONFLICT DO NOTHING`) | Tuấn Anh |
 | 15 | Playlist do đúng 1 user tạo, public hoặc private | DB + library kiểm quyền | Hoàng Anh |
 | 16 | 1 bài xuất hiện tối đa 1 lần trong 1 playlist | DB PK + 409 | Hoàng Anh |
 | 17 | Like để thêm vào Liked Songs, tách biệt với playlist | library | Hoàng Anh |
@@ -32,6 +32,6 @@
 | 25 | Monthly listeners = số listener khác nhau có >= 1 stream bài của artist trong 30 ngày gần nhất | stats | Tuấn Anh |
 | 26 | Listener và artist chỉ xem thống kê của mình; admin xem số liệu toàn nền tảng | stats | Tuấn Anh |
 | 27 | Artist nghe bài của chính mình vẫn tính stream | Không lọc theo user khi tính | Tuấn Anh |
-| 28 | Admin gỡ song/album/artist thì ghi admin nào gỡ, lúc nào; item bị gỡ ẩn với listener | DB trigger (removed_by là admin) + catalog lọc `removed_time IS NULL` | Linh (impl) / Hoàng Anh (API) |
+| 28 | Admin gỡ song/album/artist thì ghi admin nào gỡ; item bị gỡ ẩn với listener | DB trigger (removed_by là admin) + catalog lọc `removed_by IS NULL` | Linh (impl) / Hoàng Anh (API) |
 
 Ràng buộc bổ sung (§6.3): `play.second_listened <= song.duration` (DB trigger); chart entry chỉ tham chiếu chart đúng type (DB trigger).

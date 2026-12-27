@@ -1,7 +1,6 @@
 package com.musicplatform.library.service;
 
 import com.musicplatform.library.api.FollowQueryApi;
-import com.musicplatform.library.entity.FollowId;
 import com.musicplatform.library.repository.FollowRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +22,6 @@ class FollowQueryService implements FollowQueryApi {
     @Override
     @Transactional(readOnly = true)
     public boolean isFollowing(int userId, int artistId) {
-        return follows.existsById(new FollowId(userId, artistId));
+        return follows.exists(userId, artistId);
     }
 }
