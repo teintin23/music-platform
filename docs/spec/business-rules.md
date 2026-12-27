@@ -18,7 +18,7 @@
 | 11 | Không xoá được genre còn bài dùng; tên genre duy nhất | DB `ON DELETE RESTRICT` + unique → 409 | Linh (impl) / Hoàng Anh (API) |
 | 12 | Mỗi lần dừng phát (hết bài / chọn bài khác / skip / đóng app) tạo 1 play; pause không phải dừng | Player FE + `POST /api/plays` | Tuấn Anh |
 | 13 | Play là stream chỉ khi nghe >= 15 giây; play ngắn hơn vẫn nằm trong lịch sử | Query stats/chart lọc `second_listened >= 15` | Tuấn Anh |
-| 14 | Nghe 1 bài bao nhiêu lần cũng được, mỗi lần 1 record | Không unique trên play | Tuấn Anh |
+| 14 | Nghe 1 bài bao nhiêu lần cũng được, mỗi lần 1 record | PK `play (user_id, song_id, started_time)`: mỗi lần nghe khác `started_time`; gửi lại đúng play đó thì bỏ qua (`ON CONFLICT DO NOTHING`) | Tuấn Anh |
 | 15 | Playlist do đúng 1 user tạo, public hoặc private | DB + library kiểm quyền | Hoàng Anh |
 | 16 | 1 bài xuất hiện tối đa 1 lần trong 1 playlist | DB PK + 409 | Hoàng Anh |
 | 17 | Like để thêm vào Liked Songs, tách biệt với playlist | library | Hoàng Anh |
