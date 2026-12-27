@@ -1,7 +1,6 @@
 package com.musicplatform.catalog.service;
 
 import com.musicplatform.catalog.api.dto.ArtistSummary;
-import com.musicplatform.catalog.entity.Artist;
 import com.musicplatform.catalog.repository.ArtistRepository;
 import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
@@ -49,15 +48,9 @@ public class ArtistProfileService {
         String oldKey;
         try {
             oldKey = tx.execute(status -> {
-                Artist artist = artists.findById(artistId)
-                        .orElseThrow(() -> new ApiException(ErrorCode.NOT_AN_ARTIST));
-                String previous = artist.getAvatarKey();
-                if (name != null) {
-                    artist.setName(name);
-                }
-                if (newKey != null) {
-                    artist.setAvatarKey(newKey);
-                }
+                String previous = artists.findById(artistId)
+                        .orElseThrow(() -> new ApiException(ErrorCode.NOT_AN_ARTIST)).getAvatarKey();
+                artists.update(artistId, name, newKey);
                 return previous;
             });
         } catch (RuntimeException e) {

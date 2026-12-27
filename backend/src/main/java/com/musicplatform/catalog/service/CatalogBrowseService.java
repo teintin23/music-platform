@@ -57,7 +57,7 @@ public class CatalogBrowseService {
 
     public List<GenreWithCount> genres() {
         return genres.findAllWithVisibleSongCount().stream()
-                .map(g -> new GenreWithCount(g.getId(), g.getName(), g.getSongCount()))
+                .map(g -> new GenreWithCount(g.id(), g.name(), g.songCount()))
                 .toList();
     }
 
@@ -73,7 +73,7 @@ public class CatalogBrowseService {
     }
 
     public ArtistDetail artist(int artistId) {
-        Artist artist = artists.findByIdAndRemovedByIsNull(artistId)
+        Artist artist = artists.findVisible(artistId)
                 .orElseThrow(() -> notFound("Artist", artistId));
         ArtistSummary summary = mapper.toSummary(artist);
         FollowQueryApi followApi = follows.getIfAvailable();

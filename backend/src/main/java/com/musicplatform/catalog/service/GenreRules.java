@@ -16,7 +16,7 @@ final class GenreRules {
         if (genreIds.isEmpty()) {
             throw new ApiException(ErrorCode.GENRE_REQUIRED);
         }
-        if (genres.countByIdIn(genreIds) != genreIds.size()) {
+        if (genres.countByIds(genreIds) != genreIds.size()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "genreIds: unknown genre");
         }
     }

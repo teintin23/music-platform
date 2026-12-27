@@ -1,26 +1,56 @@
 package com.musicplatform.catalog.repository;
 
 import com.musicplatform.catalog.entity.SongGenre;
-import com.musicplatform.catalog.entity.SongGenreId;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
 
-public interface SongGenreRepository extends JpaRepository<SongGenre, SongGenreId> {
+/** Truy cập bảng song_genre (quan hệ N-N giữa bài và genre) bằng JDBC. Rule 5. */
+@Repository
+public class SongGenreRepository {
 
-    @Query("select sg from SongGenre sg join fetch sg.genre g where sg.songId in :songIds order by sg.songId, g.name")
-    List<SongGenre> findWithGenre(Collection<Integer> songIds);
+    private static final RowMapper<SongGenre> ROW = (rs, i) ->
+            new SongGenre(rs.getInt("song_id"), rs.getInt("genre_id"), rs.getString("genre_name"));
 
-    boolean existsByGenreId(int genreId);
+    private final JdbcClient jdbc;
 
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("insert into SongGenre (songId, genreId) values (:songId, :genreId)")
-    void insert(int songId, int genreId);
+    public SongGenreRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
 
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("delete from SongGenre sg where sg.songId = :songId")
-    void deleteBySongId(int songId);
+    /** Genre của cả danh sách bài trong 1 query. Danh sách rỗng là lỗi SQL "IN ()": nơi gọi phải kiểm trước. */
+    public List<SongGenre> findWithGenre(Collection<Integer> songIds) {
+        return jdbc.sql("""
+                        SELECT sg.song_id, sg.genre_id, g.genre_name
+                        FROM song_genre sg JOIN genre g ON g.genre_id = sg.genre_id
+                        WHERE sg.song_id IN (:songIds)
+                        ORDER BY sg.song_id, g.genre_name
+                        """)
+                .param("songIds", songIds)
+                .query(ROW)
+                .list();
+    }
+
+    public boolean existsByGenreId(int genreId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM song_genre WHERE genre_id = :genreId)")
+                .param("genreId", genreId)
+                .query(Boolean.class)
+                .single();
+    }
+
+    public void insert(int songId, int genreId) {
+        jdbc.sql("INSERT INTO song_genre (song_id, genre_id) VALUES (:songId, :genreId)")
+                .param("songId", songId)
+                .param("genreId", genreId)
+                .update();
+    }
+
+    public void deleteBySongId(int songId) {
+        jdbc.sql("DELETE FROM song_genre WHERE song_id = :songId")
+                .param("songId", songId)
+                .update();
+    }
 }

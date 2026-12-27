@@ -325,7 +325,6 @@ class StudioApiTest extends CatalogTestBase {
     }
 
     private ResultActions patchSong(int user, int songId, String json) throws Exception {
-        em.clear();
         return mvc.perform(patch("/api/studio/songs/{id}", songId).with(as(user))
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }

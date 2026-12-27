@@ -9,6 +9,8 @@ import com.musicplatform.catalog.api.dto.SongSummary;
 import com.musicplatform.catalog.entity.Album;
 import com.musicplatform.catalog.entity.Artist;
 import com.musicplatform.catalog.entity.Song;
+import com.musicplatform.catalog.entity.SongArtist;
+import com.musicplatform.catalog.entity.SongGenre;
 import com.musicplatform.catalog.repository.AlbumWithCount;
 import com.musicplatform.catalog.repository.SongArtistRepository;
 import com.musicplatform.catalog.repository.SongGenreRepository;
@@ -24,7 +26,7 @@ import static java.util.stream.Collectors.groupingBy;
 import static java.util.stream.Collectors.mapping;
 import static java.util.stream.Collectors.toList;
 
-/** Entity → DTO. Credit và genre lấy theo lô: 1 query cho cả danh sách bài. */
+/** Dòng dữ liệu → DTO. Credit và genre lấy theo lô: 1 query cho cả danh sách bài. */
 @Component
 @RequiredArgsConstructor
 class CatalogMapper {
@@ -33,15 +35,15 @@ class CatalogMapper {
     private final SongGenreRepository songGenres;
     private final FileStorage storage;
 
-    /** Giữ nguyên thứ tự. Album của bài phải được fetch sẵn. */
+    /** Giữ nguyên thứ tự. */
     List<SongSummary> toSummaries(List<Song> songs) {
         if (songs.isEmpty()) {
             return List.of();
         }
         Map<Integer, List<ArtistCredit>> credits = songArtists.findCredits(songs.stream().map(Song::getId).toList())
                 .stream()
-                .collect(groupingBy(c -> c.getSongId(), mapping(
-                        c -> new ArtistCredit(c.getArtistId(), c.getArtist().getName(), c.getCreditRole()), toList())));
+                .collect(groupingBy(SongArtist::songId, mapping(
+                        c -> new ArtistCredit(c.artistId(), c.artistName(), c.creditRole()), toList())));
         return songs.stream().map(s -> toSummary(s, credits.getOrDefault(s.getId(), List.of()))).toList();
     }
 
@@ -50,8 +52,8 @@ class CatalogMapper {
             return Map.of();
         }
         return songGenres.findWithGenre(songIds).stream()
-                .collect(groupingBy(sg -> sg.getSongId(), mapping(
-                        sg -> new GenreDto(sg.getGenreId(), sg.getGenre().getName()), toList())));
+                .collect(groupingBy(SongGenre::songId, mapping(
+                        sg -> new GenreDto(sg.genreId(), sg.genreName()), toList())));
     }
 
     ArtistSummary toSummary(Artist a) {
@@ -59,9 +61,9 @@ class CatalogMapper {
     }
 
     AlbumSummary toSummary(AlbumWithCount row) {
-        Album a = row.getAlbum();
+        Album a = row.album();
         return new AlbumSummary(a.getId(), a.getTitle(), url(a.getCoverKey()), toSummary(a.getArtist()),
-                (int) row.getSongCount());
+                row.songCount());
     }
 
     private SongSummary toSummary(Song s, List<ArtistCredit> artists) {

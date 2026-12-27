@@ -1,13 +1,16 @@
 package com.musicplatform.catalog;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.musicplatform.catalog.api.CatalogQueryApi;
 import com.musicplatform.library.api.FollowQueryApi;
-import jakarta.persistence.EntityManagerFactory;
-import org.hibernate.SessionFactory;
-import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDateTime;
@@ -27,7 +30,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CatalogBrowseApiTest extends CatalogTestBase {
 
     @Autowired CatalogQueryApi catalog;
-    @Autowired EntityManagerFactory emf;
     @MockitoBean FollowQueryApi follows;
 
     @Test
@@ -229,16 +231,22 @@ class CatalogBrowseApiTest extends CatalogTestBase {
         assertThat(queriesOf("/api/catalog/artists/" + a)).isBetween(1L, 5L);
     }
 
+    /** Đếm câu SQL qua log DEBUG của JdbcTemplate: mỗi câu được gửi đi ghi đúng một dòng như vậy. */
     private long queriesOf(String url) throws Exception {
-        em.clear();
-        Statistics stats = emf.unwrap(SessionFactory.class).getStatistics();
-        stats.setStatisticsEnabled(true);
-        stats.clear();
+        Logger logger = (Logger) LoggerFactory.getLogger(JdbcTemplate.class);
+        Level previous = logger.getLevel();
+        ListAppender<ILoggingEvent> log = new ListAppender<>();
+        log.start();
+        logger.addAppender(log);
+        logger.setLevel(Level.DEBUG);
         try {
             mvc.perform(get(url)).andExpect(status().isOk());
-            return stats.getPrepareStatementCount();
+            return log.list.stream()
+                    .filter(e -> e.getFormattedMessage().startsWith("Executing prepared SQL statement"))
+                    .count();
         } finally {
-            stats.setStatisticsEnabled(false);
+            logger.setLevel(previous);
+            logger.detachAppender(log);
         }
     }
 }
