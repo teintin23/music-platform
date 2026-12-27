@@ -7,7 +7,6 @@ import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.library.dto.FollowState;
 import com.musicplatform.library.dto.FollowedArtist;
 import com.musicplatform.library.entity.Follow;
-import com.musicplatform.library.entity.FollowId;
 import com.musicplatform.library.repository.FollowRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,12 +47,8 @@ public class FollowService {
     @Transactional
     public FollowState follow(int userId, int artistId) {
         requireArtist(artistId);
-        if (!follows.existsById(new FollowId(userId, artistId))) {
-            Follow f = new Follow();
-            f.setUserId(userId);
-            f.setArtistId(artistId);
-            f.setFollowedTime(LocalDateTime.now());
-            follows.saveAndFlush(f);
+        if (!follows.exists(userId, artistId)) {
+            follows.insert(userId, artistId, LocalDateTime.now());
         }
         return stateOf(userId, artistId);
     }
@@ -61,13 +56,12 @@ public class FollowService {
     /** US-09-AC3, Rule 18: xoá dòng follow; idempotent. */
     @Transactional
     public FollowState unfollow(int userId, int artistId) {
-        follows.deleteById(new FollowId(userId, artistId));
-        follows.flush();
+        follows.delete(userId, artistId);
         return stateOf(userId, artistId);
     }
 
     private FollowState stateOf(Integer userId, int artistId) {
-        boolean following = userId != null && follows.existsById(new FollowId(userId, artistId));
+        boolean following = userId != null && follows.exists(userId, artistId);
         return new FollowState(following, follows.countByArtistId(artistId));
     }
 

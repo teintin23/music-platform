@@ -7,7 +7,6 @@ import com.musicplatform.common.exception.ApiException;
 import com.musicplatform.common.exception.ErrorCode;
 import com.musicplatform.library.dto.LikedSongItem;
 import com.musicplatform.library.entity.LikedSong;
-import com.musicplatform.library.entity.LikedSongId;
 import com.musicplatform.library.repository.LikedSongRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -56,17 +55,13 @@ public class LikeService {
         if (catalog.findSong(songId).isEmpty()) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Song not found");
         }
-        if (likes.existsById(new LikedSongId(userId, songId))) return;
-        LikedSong l = new LikedSong();
-        l.setUserId(userId);
-        l.setSongId(songId);
-        l.setLikedTime(LocalDateTime.now());
-        likes.save(l);
+        if (likes.exists(userId, songId)) return;
+        likes.insert(userId, songId, LocalDateTime.now());
     }
 
     /** US-08-AC3: idempotent. */
     @Transactional
     public void unlike(int userId, int songId) {
-        likes.deleteById(new LikedSongId(userId, songId));
+        likes.delete(userId, songId);
     }
 }
